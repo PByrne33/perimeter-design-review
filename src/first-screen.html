@@ -235,6 +235,7 @@ html:not(.gl) .ch.last { min-height: 0; }
   .ctl input { flex: 1; width: auto; }
   .tag { font-size: 10.5px; }
 }
+@media (max-width: 480px) { .tag.relay { translate: -50% 16px; padding: 0; text-align: center; } .tag.relay::before { display: none; } } /* on a phone the line passes in front of the users' building, so its name hangs below the line */
 @media (max-width: 480px) { .first .lede { display: none; } .first h1 { margin-bottom: 22px; } .tag.opt { display: none; } }
 /* touch: bigger things to press */
 @media (pointer: coarse) {
@@ -283,7 +284,7 @@ html:not(.gl) .ch.last { min-height: 0; }
   <span class="tag c mid" data-at="0 7.2 12" data-show="0.75 2.3" data-show-owners="-1 0.55"><b class="plate">Inference Hub</b><span data-for="buyers">one retrofitted floor</span><span data-for="owners">one floor, fitted and run by Perimeter</span></span>
   <span class="tag" data-at="305 86 -216" data-show="1.7 5.3"><span data-for="buyers">Your users</span><span data-for="owners">AI teams in your city</span></span>
   <span class="tag c under" data-at="80 114 -60" data-show="1.7 2.75"><span data-for="buyers" data-fact="rtt_near">across town<br>{{t:rtt_near}} round trip</span><span data-for="owners">compute sold across town</span></span>
-  <span class="tag c" data-at="72 118 108" data-show="2.8 3.6" data-drawn="2.97">Perimeter Relay<br>one network across sites</span>
+  <span class="tag c relay" data-at="72 118 108" data-show="2.8 3.6" data-drawn="2.97">Perimeter Relay<br>one network across sites</span>
   <span class="tag c opt" data-at="94 10 -274" data-show="2.72 3.6" data-drawn="2.7">Hotel<br>plant space</span>
   <span class="tag c opt" data-at="169 12 231" data-show="2.72 3.6" data-drawn="2.915">Warehouse<br>mechanical room</span>
   <span class="tag c opt" data-at="378 10 93" data-show="2.72 3.6" data-drawn="2.835">Medical campus<br>parking deck</span>
