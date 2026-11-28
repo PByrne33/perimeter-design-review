@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' fill='%23F1EFE8'/%3E%3Cpath d='M27 88V15h44v44H27' fill='none' stroke='%230D1822' stroke-width='10'/%3E%3Crect x='38' y='26' width='22' height='22' fill='%23B4612C'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Tokens. system.html explains each one. */
 :root {
@@ -59,15 +59,18 @@ html:not(.gl) .pin { position: static; min-height: 86svh; }
     linear-gradient(rgba(241, 239, 232, var(--wash)), rgba(241, 239, 232, var(--wash))),
     linear-gradient(0deg, var(--paper) 0, rgba(241, 239, 232, .94) 46px, rgba(241, 239, 232, 0) 104px),
     linear-gradient(90deg, var(--paper) 0%, rgba(241, 239, 232, .97) 26%, rgba(241, 239, 232, .7) 42%, rgba(241, 239, 232, 0) 66%); }
-/* The loader. The line of the mark is as long as the share of the room that has been built. It shows once a visit, and only when the wait is long enough to notice. */
+/* The opening. On the first page of a visit the mark draws itself: one line round the room, the copper floor, then the name. The line never runs ahead of the work, so on a slow connection the opening is also the loader. */
 .load { position: fixed; inset: 0; z-index: 9; background: var(--paper); display: grid; place-items: center; transition: opacity var(--t-state) linear; }
 .load[hidden] { display: none; }
-.load div { display: grid; justify-items: center; gap: 16px; visibility: hidden; }
-.load.on div { visibility: visible; }
-.load svg { width: 84px; height: 84px; }
+.load > div { display: grid; justify-items: center; gap: 26px; }
+.load .lock { display: grid; justify-items: center; gap: 20px; } /* stacked, so the mark is centred while it is still alone */
+.load svg { width: clamp(64px, 9vw, 88px); height: auto; flex: none; }
 .load path { fill: none; stroke: var(--ink); stroke-width: 10; }
 .load rect { fill: var(--copper); opacity: 0; transition: opacity var(--t-state) linear; }
-.load small { font-family: var(--plate); font-size: 12.5px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.load .wm { font-family: var(--plate); text-transform: uppercase; letter-spacing: .09em; line-height: 1.04; font-size: clamp(21px, 2.6vw, 28px); text-align: center; text-indent: .09em; color: var(--ink); opacity: 0; transition: opacity var(--t-state) linear; }
+.load .wm b { display: block; font-weight: 600; } .load .wm span { display: block; font-weight: 400; }
+.load small { font-family: var(--plate); font-size: 12.5px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); opacity: 0; transition: opacity var(--t-state) linear; }
+.load.slow small { opacity: 1; }
 .grain { position: fixed; inset: 0; z-index: 6; pointer-events: none; opacity: .5; mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144'%3E%3Cpath d='M67 72h10M72 67v10' stroke='%230D1822' stroke-opacity='.2' stroke-width='1'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .09 0 0 0 0 .13 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .tags { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; opacity: calc(1 - var(--wash) * 1.2); }
@@ -230,10 +233,10 @@ html:not(.gl) .ch.last { min-height: 0; }
 </style>
 </head>
 <body>
-<div class="load" id="load" hidden aria-hidden="true"><div><svg viewBox="0 0 96 96"><path d="M27 88V15h44v44H27" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><rect x="38" y="26" width="22" height="22"/></svg><small>Building the room</small></div></div>
+<div class="load" id="load" hidden aria-hidden="true"><div><div class="lock"><svg viewBox="0 0 96 96"><path d="M27 88V15h44v44H27" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><rect x="38" y="26" width="22" height="22"/></svg><div class="wm"><b>Perimeter</b><span>Compute</span></div></div><small>Building the room</small></div></div>
 <script>
-(() => { // The loader measures real work. The model reports how far along it is, and the line of the mark is drawn to that point.
-  const el = document.getElementById("load"), line = el.querySelector("path"), room = el.querySelector("rect");
+(() => { // The opening. It always plays on the first page of a visit. The model reports how far along it is, and the line is never drawn past that point.
+  const el = document.getElementById("load"), line = el.querySelector("path"), room = el.querySelector("rect"), name = el.querySelector(".wm");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let seen = false; try { seen = !!sessionStorage.getItem("perimeter-drawn"); } catch (e) {}
   window.perimeterLoad = () => {};
@@ -241,20 +244,16 @@ html:not(.gl) .ch.last { min-height: 0; }
   let want = 0.1, shown = 0, last = performance.now(), over = false; // the page itself has arrived
   const end = () => { if (over) return; over = true; el.style.opacity = "0"; setTimeout(() => (el.hidden = true), 200); try { sessionStorage.setItem("perimeter-drawn", "yes"); } catch (e) {} };
   el.hidden = false;
-  setTimeout(() => { if (!over) el.classList.add("on"); }, 300); // a shorter wait shows nothing
   setTimeout(end, 8000);                                 // never hold the page if the model cannot be built
-  if (still) { line.setAttribute("stroke-dashoffset", "0"); room.style.opacity = "1"; }
-  window.perimeterLoad = (v) => {
-    want = Math.max(want, v);
-    if (want >= 1 && (still || !el.classList.contains("on"))) end(); // ready before anyone noticed: no ceremony
-  };
-  if (still) return;
+  setTimeout(() => { if (!over && shown < 1) el.classList.add("slow"); }, 1600); // only a slow build is told that it is one
+  window.perimeterLoad = (v) => { want = Math.max(want, v); if (want >= 1 && still) end(); };
+  if (still) { line.setAttribute("stroke-dashoffset", "0"); room.style.opacity = "1"; name.style.opacity = "1"; return; } // no drawing: the finished mark, until the room is ready
   (function tick(now) {
     if (over) return;
     const dt = Math.min((now - last) / 1000, 0.05) || 0; last = now;
-    shown = Math.min(want, shown + dt * (want >= 1 ? 4 : 1.2)); // linear, at the speed of the work
+    shown = Math.min(want, shown + dt / 0.9);            // linear; the whole outline takes nine tenths of a second when nothing holds it back
     line.setAttribute("stroke-dashoffset", String(1 - shown));
-    if (shown >= 1) { room.style.opacity = "1"; setTimeout(end, 360); return; } // the outline closes, the copper floor is fitted, the room appears
+    if (shown >= 1) { room.style.opacity = "1"; setTimeout(() => (name.style.opacity = "1"), 160); setTimeout(end, 760); return; } // the outline closes, the copper floor is fitted, the name arrives, the room appears
     requestAnimationFrame(tick);
   })(last);
 })();
