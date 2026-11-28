@@ -83,7 +83,7 @@ export function facade(material) {
         float glass = smoothstep(0.28, 0.28 + fw * 1.5, fl) * (1.0 - smoothstep(0.84, 0.84 + fw * 1.5, fl));
         float mx = (vP.x + vP.z) / 3.4, mw = fwidth(mx);
         float mull = (1.0 - smoothstep(0.07, 0.07 + mw * 1.5, fract(mx))) * (1.0 - smoothstep(0.18, 0.45, mw));
-        diffuseColor.rgb *= 1.0 - wall * lod * (0.14 * slab + 0.085 * glass * (1.0 - mull));
+        diffuseColor.rgb *= 1.0 - wall * lod * (0.21 * slab + 0.125 * glass * (1.0 - mull));
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.93, 0.965, 1.0), wall * lod * glass * (1.0 - mull) * 0.7);`);
   };
   return material;

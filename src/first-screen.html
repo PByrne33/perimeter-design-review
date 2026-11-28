@@ -27,6 +27,7 @@
   --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;            /* reading */
   --plate: "IBM Plex Sans Condensed", "Arial Narrow", Arial, sans-serif;  /* labels, like the plate on a piece of equipment */
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;                /* anything measured */
+  --hatch: repeating-linear-gradient(135deg, rgba(13, 24, 34, .55) 0 1px, transparent 1px 6px);            /* the drafting hatch for what is solid: ground, and what is cut through */
   --t-state: 160ms;
   --gutter: clamp(20px, 4.4vw, 72px);
   --wash: 0;
@@ -59,17 +60,22 @@ html:not(.gl) .pin { position: static; min-height: 86svh; }
     linear-gradient(0deg, var(--paper) 0, rgba(241, 239, 232, .94) 46px, rgba(241, 239, 232, 0) 104px),
     linear-gradient(90deg, var(--paper) 0%, rgba(241, 239, 232, .97) 26%, rgba(241, 239, 232, .7) 42%, rgba(241, 239, 232, 0) 66%); }
 .grain { position: fixed; inset: 0; z-index: 6; pointer-events: none; opacity: .5; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .09 0 0 0 0 .13 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144'%3E%3Cpath d='M67 72h10M72 67v10' stroke='%230D1822' stroke-opacity='.2' stroke-width='1'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .09 0 0 0 0 .13 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .tags { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; opacity: calc(1 - var(--wash) * 1.2); }
 .tag { position: absolute; left: 0; top: 0; opacity: 0; font-family: var(--plate); font-size: 13.5px; font-weight: 500; letter-spacing: .01em; line-height: 1.25; white-space: nowrap; padding: 0 0 9px 12px; translate: 0 -100%; }
 .tag::before { content: ""; position: absolute; left: -3px; bottom: -3px; width: 6px; height: 6px; background: currentColor; } /* a survey point, where the label is pinned */
 .tag.c { color: var(--copper-ink); }
 .tag.under { translate: 14px 10px; padding: 0; }
+/* The plate: the one place copper is polished. Its highlight sits under the pointer, or follows the scroll on a touch screen. */
+.plate { display: block; width: max-content; margin: 0 0 6px; padding: 7px 14px 6px; border-radius: 2px; font-family: var(--plate); font-size: 12.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #2A1204; text-shadow: 0 1px 0 rgba(255, 236, 218, .75);
+  background: linear-gradient(100deg, #B8693A 0%, #CC8253 calc(var(--hx, 40%) - 30%), #E9B48E calc(var(--hx, 40%) - 10%), #FDEBDB var(--hx, 40%), #E9B48E calc(var(--hx, 40%) + 10%), #CC8253 calc(var(--hx, 40%) + 30%), #B8693A 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .75) inset, 0 -1px 0 rgba(70, 30, 8, .4) inset, 0 2px 5px rgba(13, 24, 34, .26); }
 .tag.under::before { display: none; }
 .page { position: relative; z-index: 3; }
 /* The rail names where the camera is, and holds the sound switch. The current place is in ink, with a tick. */
-.rail { position: fixed; z-index: 4; right: var(--gutter); bottom: 22px; display: flex; align-items: baseline; gap: 18px; font-family: var(--plate); font-size: 13.5px; font-weight: 500; opacity: calc(1 - var(--wash) * 1.2); }
+.rail { position: fixed; z-index: 7; right: var(--gutter); bottom: 22px; display: flex; align-items: baseline; gap: 18px; font-family: var(--plate); font-size: 13.5px; font-weight: 500; opacity: calc(1 - var(--wash) * 1.2); }
 .rail a, .snd { color: var(--ink-2); text-decoration: none; padding-block: 6px; }
+.rail.over a, .rail.over .snd { color: #C9CDD2; } .rail.over a[aria-current], .rail.over .snd[aria-pressed="true"] { color: var(--paper); }
 .rail a[aria-current], .snd[aria-pressed="true"] { color: var(--ink); }
 .snd { font: inherit; background: none; border: 0; padding-inline: 0; margin-right: 14px; cursor: pointer; }
 .src { position: fixed; z-index: 4; left: var(--gutter); bottom: 22px; margin: 0; max-width: 44vw; font-family: var(--plate); font-size: 13.5px; font-weight: 500; color: var(--copper-ink); }
@@ -77,7 +83,14 @@ html:not(.gl) .pin { position: static; min-height: 86svh; }
 .btn:active { translate: 0 1px; }
 html:not(.gl) .rail, html:not(.gl) .snd { display: none; }
 @media (max-width: 1180px) { .src { display: none; } }
-@media (max-width: 1180px) { .rail { display: none; } }
+@media (max-width: 1180px) {
+  .rail { top: 12px; bottom: auto; gap: 14px; }
+  .rail a:not([aria-current]) { display: none; }
+  .veil { background:
+    linear-gradient(rgba(241, 239, 232, var(--wash)), rgba(241, 239, 232, var(--wash))),
+    linear-gradient(180deg, var(--paper) 0, rgba(241, 239, 232, .9) 40px, rgba(241, 239, 232, 0) 84px),
+    linear-gradient(90deg, var(--paper) 0%, rgba(241, 239, 232, .97) 26%, rgba(241, 239, 232, .7) 42%, rgba(241, 239, 232, 0) 66%); }
+}
 
 /* Header */
 .top { display: flex; align-items: center; gap: 28px; padding: 22px var(--gutter); }
@@ -106,7 +119,7 @@ h2 { font-size: clamp(2rem, 3.5vw, 3.4rem); }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
 .btn { display: inline-block; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 500; font-size: 16px; padding: 14px 22px; border-radius: 2px; transition: background-color var(--t-state) linear; }
 .btn:hover { background: #1B2B3A; }
-.glance { display: flex; flex-wrap: wrap; gap: 14px 30px; margin: 34px 0 0; padding-top: 16px; border-top: 1px solid var(--rule); max-width: 32rem; }
+.glance { display: flex; flex-wrap: wrap; gap: 14px 30px; margin: 34px 0 0; padding-top: 22px; border-top: 1px solid var(--ink); max-width: 32rem; background: var(--hatch) top left / 84px 7px no-repeat; }
 .glance div { min-width: 0; }
 .glance dt { font-family: var(--mono); font-size: 15px; font-weight: 500; letter-spacing: -.02em; }
 .glance dt .dim { font-size: 1em; }
@@ -119,7 +132,7 @@ h2 { font-size: clamp(2rem, 3.5vw, 3.4rem); }
 .ch.wide .say { max-width: min(34rem, 44vw); }
 .ch.wide > [data-for]:not(.rated) { min-height: 100svh; margin-bottom: 42vh; display: flex; flex-direction: column; justify-content: center; }
 html:not(.gl) .ch.wide > [data-for]:not(.rated) { min-height: 0; margin-bottom: 0; padding-top: 9vh; }
-.gauge { max-width: min(34rem, 44vw); border-top: 1px solid var(--rule); padding-top: 16px; margin-top: 8px; }
+.gauge { max-width: min(34rem, 44vw); border-top: 1px solid var(--ink); padding-top: 22px; margin-top: 8px; background: var(--hatch) top left / 84px 7px no-repeat; }
 .gauge-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-bottom: 14px; }
 .gauge h3 { font: 500 17px/1.3 var(--sans); margin: 0; }
 .ctl { display: flex; align-items: center; gap: 12px; font-family: var(--plate); font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
@@ -164,25 +177,28 @@ html:not(.js) .again { display: none; }
 .ch.last { min-height: 100svh; }
 .ch.last .hold { position: static; }
 html:not(.gl) .ch.last { min-height: 0; }
-.rated > div { border-top: 1px solid var(--ink); padding-top: 12px; }
+.rated > div { border-top: 1px solid var(--ink); padding-top: 20px; background: var(--hatch) top left / 84px 7px no-repeat; }
 .rated .v { font-family: var(--mono); font-weight: 500; font-size: clamp(18px, 1.6vw, 22px); letter-spacing: -.02em; display: block; margin-bottom: 6px; }
 .rated .v .dim { font-size: 1em; }
 .rated p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
-.next { position: relative; z-index: 3; background: var(--paper); border-top: 1px solid var(--rule); padding: 30px var(--gutter) 44px; color: var(--ink-2); font-size: 14.5px; display: flex; flex-wrap: wrap; gap: 10px 48px; }
+.next { position: relative; z-index: 5; background: repeating-linear-gradient(135deg, rgba(241, 239, 232, .075) 0 1px, transparent 1px 7px), var(--ink); border-top: 3px solid var(--copper); padding: 34px var(--gutter) 84px; color: #C9CDD2; font-size: 14.5px; display: flex; flex-wrap: wrap; gap: 10px 48px; }
+.next a { color: var(--paper); }
 .next p { margin: 0; max-width: 56ch; }
-.srcs { flex-basis: 100%; } .srcs h2 { font: 500 14.5px/1.4 var(--sans); letter-spacing: 0; color: var(--ink); margin: 8px 0 4px; } .srcs ol { margin: 0; padding-left: 1.2em; }
+.srcs { flex-basis: 100%; } .srcs h2 { font: 500 14.5px/1.4 var(--sans); letter-spacing: 0; color: var(--paper); margin: 8px 0 4px; } .srcs ol { margin: 0; padding-left: 1.2em; }
 
-@media (max-width: 760px) {
+@media (max-width: 1023px) {
   .top { flex-wrap: wrap; gap: 10px 20px; padding-block: 16px; }
   .top .go { display: none; }
   .aud { width: 100%; order: 3; }
   .veil { background:
     linear-gradient(rgba(241, 239, 232, var(--wash)), rgba(241, 239, 232, var(--wash))),
+    linear-gradient(180deg, var(--paper) 0, rgba(241, 239, 232, .9) 40px, rgba(241, 239, 232, 0) 84px),
     linear-gradient(0deg, var(--paper) 0%, rgba(241, 239, 232, .97) var(--v1, 46%), rgba(241, 239, 232, 0) var(--v2, 70%)); }
   .ch.first { min-height: 135svh; }
   .hold { justify-content: flex-end; padding-bottom: 34px; }
   .first .hold { justify-content: flex-end; padding-bottom: 22px; }
-  .say, .ch.wide .say, .gauge { max-width: none; }
+  .say, .ch.wide .say, .gauge { max-width: 38rem; }
+  .rated { max-width: 38rem; }
   .ch.wide > [data-for]:not(.rated) { min-height: 0; margin-bottom: 0; padding-top: 12vh; }
   h1 { font-size: clamp(2.05rem, 10.4vw, 2.6rem); }
   .lede { margin-bottom: 22px; }
@@ -191,6 +207,14 @@ html:not(.gl) .ch.last { min-height: 0; }
   .gauge-h { flex-direction: column; align-items: stretch; }
   .ctl input { flex: 1; width: auto; }
   .tag { font-size: 10.5px; }
+}
+@media (max-width: 480px) { .first .lede { display: none; } .first h1 { margin-bottom: 22px; } .tag.opt { display: none; } }
+/* touch: bigger things to press */
+@media (pointer: coarse) {
+  .aud label { padding-block: 12px; } .more, .again { padding-block: 10px; }
+  input[type="range"] { height: 44px; }
+  input[type="range"]::-webkit-slider-thumb { width: 14px; height: 32px; margin-top: -16px; }
+  input[type="range"]::-moz-range-thumb { width: 14px; height: 32px; }
 }
 @media (prefers-reduced-motion: reduce) { .bar, .btn { transition: none; } }
 </style>
@@ -201,14 +225,14 @@ html:not(.gl) .ch.last { min-height: 0; }
 <canvas id="model" aria-hidden="true"></canvas>
 <div class="veil"></div>
 <div class="tags" aria-hidden="true">
-  <span class="tag c" data-at="0 7.2 12" data-show="0.75 2.3" data-show-owners="-1 0.55"><span data-for="buyers">Inference Hub<br>one retrofitted floor</span><span data-for="owners">One floor of spare space<br>fitted and run by Perimeter</span></span>
+  <span class="tag c" data-at="0 7.2 12" data-show="0.75 2.3" data-show-owners="-1 0.55"><b class="plate">Inference Hub</b><span data-for="buyers">one retrofitted floor</span><span data-for="owners">one floor, fitted and run by Perimeter</span></span>
   <span class="tag" data-at="305 86 -216" data-show="1.7 5.3"><span data-for="buyers">Your users</span><span data-for="owners">AI teams in your city</span></span>
   <span class="tag c under" data-at="80 114 -60" data-show="1.7 2.75"><span data-for="buyers" data-fact="rtt_near">across town<br>{{t:rtt_near}} round trip</span><span data-for="owners">compute sold across town</span></span>
   <span class="tag c" data-at="72 118 108" data-show="2.8 3.6">Perimeter Relay<br>one network across sites</span>
-  <span class="tag c" data-at="94 10 -274" data-show="2.72 3.6">Hotel<br>plant space</span>
-  <span class="tag c" data-at="169 12 231" data-show="2.72 3.6">Warehouse<br>mechanical room</span>
-  <span class="tag c" data-at="378 10 93" data-show="2.72 3.6">Medical campus<br>parking deck</span>
-  <span class="tag c" data-at="0 7.2 12" data-show="2.72 3.6">Office tower<br>one floor</span>
+  <span class="tag c opt" data-at="94 10 -274" data-show="2.72 3.6">Hotel<br>plant space</span>
+  <span class="tag c opt" data-at="169 12 231" data-show="2.72 3.6">Warehouse<br>mechanical room</span>
+  <span class="tag c opt" data-at="378 10 93" data-show="2.72 3.6">Medical campus<br>parking deck</span>
+  <span class="tag c opt" data-at="0 7.2 12" data-show="2.72 3.6">Office tower<br>one floor</span>
   <span class="tag" data-at="1250 44 -1700" data-show="3.7 5.3" data-for="buyers" data-fact="dist_far rtt_far">A remote region<br>{{t:dist_far}} · {{t:rtt_far}} round trip</span>
   <span class="tag" data-at="1250 44 -1700" data-show="3.7 5.3" data-for="owners">A new data center<br>still waiting on the grid</span>
   <span class="tag" data-at="770 150 -866" data-show="3.8 5.3">distance not to scale</span>
@@ -490,11 +514,11 @@ if (renderer) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; // soft reflections for metal and floor
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xe4dfd4, 1.35));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd3ccbd, 1.3));
   const sun = new THREE.DirectionalLight(0xfff6ea, 2.5);
   sun.position.set(300, 460, 340);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(innerWidth > 760 ? 4096 : 2048, innerWidth > 760 ? 4096 : 2048);
+  sun.shadow.mapSize.set(innerWidth > 1023 ? 4096 : 2048, innerWidth > 1023 ? 4096 : 2048);
   Object.assign(sun.shadow.camera, { left: -620, right: 620, top: 620, bottom: -620, near: 50, far: 1600 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 1.4; sun.shadow.radius = 5;
   scene.add(sun);
@@ -550,7 +574,7 @@ if (renderer) {
         float glass = smoothstep(0.28, 0.28 + fw * 1.5, fl) * (1.0 - smoothstep(0.84, 0.84 + fw * 1.5, fl));
         float mx = (vP.x + vP.z) / 3.4, mw = fwidth(mx);
         float mull = (1.0 - smoothstep(0.07, 0.07 + mw * 1.5, fract(mx))) * (1.0 - smoothstep(0.18, 0.45, mw));
-        diffuseColor.rgb *= 1.0 - wall * lod * (0.14 * slab + 0.085 * glass * (1.0 - mull));
+        diffuseColor.rgb *= 1.0 - wall * lod * (0.21 * slab + 0.125 * glass * (1.0 - mull));
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.93, 0.965, 1.0), wall * lod * glass * (1.0 - mull) * 0.7);`);
   };
   // Two coppers. Things that are physically copper (the busway, the lines on a building) are metal and take the room's light.
@@ -573,7 +597,12 @@ if (renderer) {
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
   // Ground
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(24000, 24000), mat(0xeeebe3));
+  const survey = (() => { // a survey mark at every street corner
+    const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d");
+    x.fillStyle = "#e3dfd5"; x.fillRect(0, 0, 256, 256); x.strokeStyle = "rgba(13,24,34,.34)"; x.lineWidth = 2.5;
+    for (const [cx, cy] of [[0, 0], [256, 0], [0, 256], [256, 256]]) { x.beginPath(); x.moveTo(cx - 13, cy); x.lineTo(cx + 13, cy); x.moveTo(cx, cy - 13); x.lineTo(cx, cy + 13); x.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(333, 333); t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; })();
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(23976, 23976), mat(0xffffff, { map: survey }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
   // The hub building: an open lit floor at street level, eleven floors above it.
@@ -720,7 +749,7 @@ if (renderer) {
   const tags = [...document.querySelectorAll(".tag")].map((el) => ({
     el, at: V(...el.dataset.at.split(" ").map(Number)), show: el.dataset.show.split(" ").map(Number), showO: (el.dataset.showOwners || el.dataset.show).split(" ").map(Number),
   }));
-  const rail = [...document.querySelectorAll(".rail a")];
+  const rail = [...document.querySelectorAll(".rail a")], railEl = document.querySelector(".rail"), footEl = document.querySelector(".next");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = (t) => t * t * (3 - 2 * t);
   let W = 0, H = 0, g = -1, goal = 0, dirty = true, last = 0, mx = 0, my = 0, px = 0, py = 0;
@@ -742,7 +771,7 @@ if (renderer) {
     renderer.setSize(W, H, false);
     cam.aspect = W / H;
     // Keep the subject clear of the text: to the right on wide screens, above it on narrow ones.
-    if (W > 760) cam.setViewOffset(W, H, -W * 0.2, 0, W, H); else cam.setViewOffset(W, H, 0, H * 0.2, W, H);
+    if (W > 1023) cam.setViewOffset(W, H, -W * 0.2, 0, W, H); else cam.setViewOffset(W, H, 0, H * 0.2, W, H);
 
     cam.updateProjectionMatrix(); dirty = true; measure();
   }
@@ -764,15 +793,16 @@ if (renderer) {
     const up = i === 0 || i === KEYS.length - 2 ? t * t : 1 - (1 - t) * (1 - t); // stay level through the doorway, climb early over rooftops, come down late
     pos.lerpVectors(KEYS[i][0], KEYS[i + 1][0], t); pos.y = KEYS[i][0].y + (KEYS[i + 1][0].y - KEYS[i][0].y) * up;
     look.lerpVectors(KEYS[i][1], KEYS[i + 1][1], t);
-    cam.fov = (KEYS[i][2] + (KEYS[i + 1][2] - KEYS[i][2]) * t) * (W > 760 ? 1 : 1.32); cam.updateProjectionMatrix();
-    if (W <= 760) pos.sub(look).multiplyScalar(1 + smooth(clamp(g - 1.2)) * (1 - 0.75 * smooth(clamp(g - 3.3))) * clamp((5.8 - g) / 0.4) * 0.85).add(look); // a tall screen sees less to each side, so step back over the city and the network
+    cam.fov = (KEYS[i][2] + (KEYS[i + 1][2] - KEYS[i][2]) * t) * (W > 1023 ? 1 : 1.32); cam.updateProjectionMatrix();
+    if (W <= 1023) pos.sub(look).multiplyScalar(1 + smooth(clamp(g - 1.2)) * (1 - 0.75 * smooth(clamp(g - 3.3))) * clamp((5.8 - g) / 0.4) * 0.85).add(look); // a tall screen sees less to each side, so step back over the city and the network
     cam.position.copy(pos); cam.lookAt(look);
     if (hover) { // the view leans a little toward the pointer, as it would if you moved your head
       const reach = pos.distanceTo(look) * 0.014;
       side.setFromMatrixColumn(cam.matrixWorld, 0); cam.position.addScaledVector(side, px * reach);
       cam.position.y -= py * reach * 0.5; cam.lookAt(look);
     }
-    const out = clamp(g / (W > 760 ? 0.5 : 0.32));            // the opening leaves as the camera starts to move
+    const out = clamp(g / (W > 1023 ? 0.5 : 0.32));            // the opening leaves as the camera starts to move
+    railEl.style.opacity = W > 1180 ? "" : (out * (1 - clamp((g - 4.3) / 0.4) * clamp((5.9 - g) / 0.2))).toFixed(2); railEl.style.pointerEvents = W > 1180 || out > 0.5 ? "" : "none";
     pin.style.opacity = (1 - out).toFixed(2); pin.style.translate = `0 ${(-out * 28).toFixed(1)}px`; pin.style.pointerEvents = out > 0.9 ? "none" : ""; pin.inert = out > 0.9;
     hint.style.opacity = clamp(1 - g / 0.08).toFixed(2);
     let need = (covers[0] || 0) * Math.pow(1 - out, 0.35);              // on a phone the paper rises only as far as the words on screen need
@@ -782,12 +812,14 @@ if (renderer) {
       if (!chapters[c].classList.contains("wide")) list.forEach((e) => { e.style.opacity = o.toFixed(2); e.style.translate = `0 ${((1 - o) * (l < 0 ? 26 : -18)).toFixed(1)}px`; });
       need = Math.max(need, (covers[c] || 0) * Math.pow(o, 0.35)); // the paper outlasts the words, so they never fade over the open scene
     });
-    if (W <= 760) { root.style.setProperty("--v1", `${(need * 100).toFixed(1)}%`); root.style.setProperty("--v2", `${(need * 100 + 22).toFixed(1)}%`); }
-    root.style.setProperty("--wash", ((W > 760 ? clamp((g - 5.22) / 0.16) : clamp((g - 4.25) / 0.6)) * clamp((6 - g) / 0.22) * 0.9).toFixed(3)); // beside the sum the model stays clear; it is washed only when the three points pass over it
+    if (W <= 1023) { root.style.setProperty("--v1", `${(need * 100).toFixed(1)}%`); root.style.setProperty("--v2", `${(need * 100 + 22).toFixed(1)}%`); }
+    root.style.setProperty("--wash", ((W > 1023 ? clamp((g - 5.22) / 0.16) : clamp((g - 4.25) / 0.6)) * clamp((6 - g) / 0.22) * 0.9).toFixed(3)); // beside the sum the model stays clear; it is washed only when the three points pass over it
     net.opacity = clamp((g - 2.5) / 0.45) * clamp((4.2 - g) / 0.4); lit.opacity = net.opacity * 0.92; fitted.opacity = net.opacity;
     const lap = clamp((g - 2.72) / 0.95) * loop.length, leg = Math.min(Math.floor(lap), loop.length - 1);
     runner.position.lerpVectors(loop[leg], loop[(leg + 1) % loop.length], lap - leg);
+    root.style.setProperty("--hx", `${(hover ? (px * 0.5 + 0.5) * 100 : ((g * 0.7) % 1) * 100).toFixed(1)}%`);
     const near = clamp((g - 1.5) / 0.4) * clamp((5.6 - g) / 0.4); usersMat.emissiveIntensity = 0.15 * near; usersEdge.opacity = 0.5 + 0.5 * near; usersFoot.opacity = 0.85 * near;
+    railEl.classList.toggle("over", footEl.getBoundingClientRect().top < H - 40);
     if (hum) hum(g);
     nearDot.visible = farDot.visible = !!trip && g > 4.7 && g < 5.5;
     if (trip) { nearDot.position.lerpVectors(A, B, there((now - trip.t0) / trip.near)); farDot.position.lerpVectors(B, R, there((now - trip.t0) / trip.far)); }
