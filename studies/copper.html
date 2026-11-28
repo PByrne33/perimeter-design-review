@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perimeter Compute: copper as a material</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' fill='%23F1EFE8'/%3E%3Cpath d='M3.500 3.500h13v13h-13z' fill='none' stroke='%230D1822' stroke-width='1.600'/%3E%3Cpath d='M3.500 14h13' stroke='%23B4612C' stroke-width='2.400'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+<style>
+.lead { padding-top: clamp(24px, 4vh, 44px); }
+.lead h1 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
+.level { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: clamp(16px, 4vw, 72px); padding: clamp(26px, 4.5vh, 46px) 0; border-top: 1px solid var(--ink); }
+.level h2 { font: 500 17px/1.3 var(--sans); margin: 0 0 8px; }
+.level > div:first-child p { margin: 0; font-size: 15px; color: var(--ink-2); max-width: 26em; }
+.set { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px clamp(20px, 3vw, 48px); align-items: center; }
+.set small { display: block; font-family: var(--plate); font-size: 12.5px; font-weight: 500; color: var(--ink-2); margin-top: 12px; }
+/* the samples: every one takes its copper from --cu, so each level only has to say what copper is */
+.sq { width: 64px; height: 64px; border: 5px solid var(--ink); position: relative; }
+.sq::after { content: ""; position: absolute; left: 0; right: 0; bottom: 9px; height: 9px; background: var(--cu); }
+.line { height: 5px; background: var(--cu); position: relative; margin: 14px 4px; border-radius: 1px; }
+.line::before, .line::after { content: ""; position: absolute; top: -9px; width: 2.5px; height: 23px; background: var(--cu-edge, var(--cu)); transform: rotate(40deg); }
+.line::before { left: -1px; } .line::after { right: -1px; }
+.pick { font-family: var(--plate); font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 12px; }
+.pick::before { content: ""; width: 3px; height: 20px; background: var(--cu-edge, var(--cu)); rotate: 40deg; margin-left: 6px; }
+.slide { height: 26px; position: relative; }
+.slide::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; border-top: 1px solid var(--ink); }
+.slide::after { content: ""; position: absolute; left: 62%; top: 0; width: 10px; height: 26px; background: var(--cu-turn, var(--cu)); border-radius: 1px; }
+.plate { display: inline-block; padding: 12px 18px 11px; background: var(--cu); font-family: var(--plate); font-size: 15px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--cu-text, #fff); border-radius: 2px; box-shadow: var(--cu-shadow, none); text-shadow: var(--cu-cut, none); position: relative; }
+.plate i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--cu-rivet, transparent); box-shadow: var(--cu-rivet-shadow, none); top: 5px; }
+.plate i:first-of-type { left: 5px; } .plate i:last-of-type { right: 5px; }
+.rod { height: 18px; border-radius: 9px; background: var(--cu-round, var(--cu)); box-shadow: var(--cu-shadow, none); }
+/* 1. flat: one colour */
+.flat { --cu: #B4612C; }
+.flat .plate { background: #8A4517; color: #F1EFE8; } /* mid copper cannot carry text at a readable contrast, light or dark, so a flat plate has to use the darker copper */
+/* 2. brushed: lit from above, with a fine grain along its length */
+.brushed { --cu: repeating-linear-gradient(90deg, rgba(255, 255, 255, .09) 0 1px, rgba(0, 0, 0, .05) 1px 2px, transparent 2px 4px), linear-gradient(180deg, #E0A277 0%, #C0703A 34%, #A9582A 62%, #7E3D17 100%);
+  --cu-edge: linear-gradient(90deg, #7E3D17, #D58C5C 45%, #8A4517); --cu-turn: linear-gradient(90deg, #7E3D17, #C0703A 30%, #E6AE86 48%, #B4612C 70%, #7E3D17);
+  --cu-round: linear-gradient(180deg, #8A4517 0%, #D99468 22%, #F0C3A0 34%, #C0703A 55%, #7E3D17 100%);
+  --cu-text: #3A1C08; --cu-cut: 0 1px 0 rgba(255, 221, 190, .55); --cu-shadow: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 -1px 0 rgba(60, 25, 5, .35) inset, 0 1px 2px rgba(13, 24, 34, .25);
+  --cu-rivet: #8A4517; --cu-rivet-shadow: 0 1px 0 rgba(255, 221, 190, .6); }
+/* 3. polished: a highlight that sits wherever the pointer is, as light would on a bar you walk past */
+.polished { --hx: 38%; --cu: linear-gradient(100deg, #6F3413 0%, #A9582A calc(var(--hx) - 34%), #D48755 calc(var(--hx) - 12%), #FBE3CE var(--hx), #D48755 calc(var(--hx) + 12%), #A9582A calc(var(--hx) + 34%), #6F3413 100%);
+  --cu-edge: var(--cu); --cu-turn: var(--cu); --cu-round: linear-gradient(180deg, rgba(60, 25, 5, .55) 0%, rgba(255, 255, 255, .0) 26%, rgba(255, 255, 255, .55) 36%, rgba(255, 255, 255, 0) 50%, rgba(60, 25, 5, .5) 100%), var(--cu);
+  --cu-text: #331706; --cu-cut: 0 1px 0 rgba(255, 233, 212, .7); --cu-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 -1px 0 rgba(60, 25, 5, .45) inset, 0 2px 5px rgba(13, 24, 34, .28);
+  --cu-rivet: #7E3D17; --cu-rivet-shadow: 0 1px 0 rgba(255, 233, 212, .8); }
+/* 4. patina: what copper does after decades on a building */
+.patina { --cu: repeating-linear-gradient(90deg, rgba(255, 255, 255, .08) 0 1px, rgba(0, 0, 0, .05) 1px 2px, transparent 2px 4px), linear-gradient(180deg, #8CC3B4 0%, #5FA595 36%, #3D8C80 66%, #27695F 100%);
+  --cu-edge: linear-gradient(90deg, #27695F, #7DB9AA 45%, #2E7368); --cu-turn: linear-gradient(90deg, #27695F, #5FA595 30%, #A8D6CA 48%, #3D8C80 70%, #27695F);
+  --cu-round: linear-gradient(180deg, #2E7368 0%, #79B6A7 22%, #B6DDD3 34%, #4C9889 55%, #27695F 100%);
+  --cu-text: #0F3A33; --cu-cut: 0 1px 0 rgba(205, 240, 231, .6); --cu-shadow: 0 1px 0 rgba(255, 255, 255, .45) inset, 0 -1px 0 rgba(10, 50, 44, .35) inset, 0 1px 2px rgba(13, 24, 34, .22);
+  --cu-rivet: #27695F; --cu-rivet-shadow: 0 1px 0 rgba(205, 240, 231, .6); }
+@media (max-width: 820px) { .level { grid-template-columns: minmax(0, 1fr); } .set { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <a class="mark" href="../index.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 3.5h13v13h-13z" fill="none" stroke="#0D1822" stroke-width="1.6"/><path d="M3.5 14h13" stroke="#B4612C" stroke-width="2.4"/></svg>
+    Perimeter Compute <span style="font-weight:400;color:var(--ink-2)">· design review</span>
+  </a>
+  <nav aria-label="Review"><a href="../index.html">Start</a><a href="../first-screen.html">First screen</a><a href="../system.html">System</a><a href="../research.html">Research</a></nav>
+</header>
+<main id="content">
+<section class="lead">
+  <p class="eyebrow">A study</p>
+  <h1>How far can copper go?</h1>
+  <p>Copper is the one thing Perimeter adds to a building, so it could behave like the metal and not only borrow its colour. Four levels, the same seven parts in each.</p>
+</section>
+<div class="doc">
+  <section class="level flat"><div><h2>Flat</h2><p>Where the direction started: one colour. Clear and quiet, but on a screen it reads as burnt orange.</p></div>
+    <div class="set">
+      <div><div class="sq"></div><small>The mark</small></div><div><div class="line"></div><small>A measured line</small></div><div><span class="pick">The room</span><small>The tick on what is current</small></div>
+      <div><div class="slide"></div><small>The slider</small></div><div><span class="plate"><i></i>Inference Hub<i></i></span><small>A label plate, in the darker copper so it can be read</small></div><div><div class="rod"></div><small>A busway</small></div>
+    </div></section>
+  <section class="level brushed"><div><h2>Brushed</h2><p>Lit from above, with a fine grain along its length. It reads as metal and stays still. This is what the first screen uses now for its lines and slider.</p></div>
+    <div class="set">
+      <div><div class="sq"></div><small>The mark</small></div><div><div class="line"></div><small>A measured line</small></div><div><span class="pick">The room</span><small>The tick on what is current</small></div>
+      <div><div class="slide"></div><small>The slider</small></div><div><span class="plate"><i></i>Inference Hub<i></i></span><small>A label plate, letters cut in</small></div><div><div class="rod"></div><small>A busway</small></div>
+    </div></section>
+  <section class="level polished"><div><h2>Polished</h2><p>Move the pointer across this row. The highlight sits wherever you are, the way light slides along a bar as you walk past it. It only moves when you do.</p></div>
+    <div class="set">
+      <div><div class="sq"></div><small>The mark</small></div><div><div class="line"></div><small>A measured line</small></div><div><span class="pick">The room</span><small>The tick on what is current</small></div>
+      <div><div class="slide"></div><small>The slider</small></div><div><span class="plate"><i></i>Inference Hub<i></i></span><small>A label plate, letters cut in</small></div><div><div class="rod"></div><small>A busway</small></div>
+    </div></section>
+  <section class="level patina"><div><h2>Patina</h2><p>What copper does after decades on a building. A second state, not a second colour: it could mark what has been running longest, or a link you have already followed.</p></div>
+    <div class="set">
+      <div><div class="sq"></div><small>The mark</small></div><div><div class="line"></div><small>A measured line</small></div><div><span class="pick">The room</span><small>The tick on what is current</small></div>
+      <div><div class="slide"></div><small>The slider</small></div><div><span class="plate"><i></i>Inference Hub<i></i></span><small>A label plate, letters cut in</small></div><div><div class="rod"></div><small>A busway</small></div>
+    </div></section>
+  <section class="part"><h2>Where I would stop</h2><div>
+    <p class="big">Metal where copper is an object. Colour where it is a word.</p>
+    <ul>
+      <li><strong>In the model, fully metal.</strong> The busways, the line across town and the lines round each fitted floor now take the room's light. This is live.</li>
+      <li><strong>In the interface, brushed.</strong> Lines, the slider, the tick and the mark. Small parts, and they stay still. Live on the lines and slider.</li>
+      <li><strong>Polished, in one place only.</strong> The label plate, where a real plate would sit: on a site's page, under its name. Everywhere at once it becomes a show, and the brief asks for steady.</li>
+      <li><strong>Never on text.</strong> Copper words stay a flat, dark copper so they pass contrast and read as words.</li>
+      <li><strong>Patina as a state.</strong> Worth keeping in reserve. It means "has been here a while", which is the brand's whole claim.</li>
+    </ul>
+  </div></section>
+</div>
+</main>
+<footer class="foot"><p>A design exercise by Pierre Byrne for Perimeter Compute, November 2026. Not Perimeter's site.</p></footer>
+<script>
+// The polished row keeps its highlight under the pointer. Nothing moves unless the reader does.
+const row = document.querySelector(".polished");
+row.addEventListener("pointermove", (e) => { const r = row.getBoundingClientRect(); row.style.setProperty("--hx", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`); });
+</script>
+</body>
+</html>

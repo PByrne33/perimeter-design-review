@@ -7,6 +7,12 @@
 //   pin  where its fitted floor is, for a label
 // m holds the materials: paper (outside walls), plain (unpatterned), low (darker paper), lit (the fitted floor), line (copper), ink (edge colour).
 
+// Copper is a material here, not a flat colour: it takes light from the room, and holds a little warmth of its own so it never goes dull in shade.
+export function copperMetal(THREE, accent = "#B4612C", o = {}) {
+  const c = new THREE.Color(accent), base = c.clone().lerp(new THREE.Color("#E39A66"), 0.28);
+  return new THREE.MeshStandardMaterial({ color: base, metalness: 1, roughness: 0.3, envMapIntensity: 1.5, emissive: c, emissiveIntensity: 0.4, ...o });
+}
+
 export const KINDS = {
   office: { name: "Office tower", where: "a disused IT floor", about: "A floor of server rooms the tenants no longer use. It already has power and cooling." },
   hotel: { name: "Hotel", where: "back-of-house plant space", about: "Plant space at the service end, beside the equipment that heats and cools the rooms." },
@@ -135,21 +141,21 @@ export function buildRoom(THREE, kind, accent, tex) {
   const flat = (color) => new THREE.MeshBasicMaterial({ color });
   const box = (w, h, d, x, y, z, mat) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); b.position.set(x, y, z); g.add(b); return b; };
   const tube = (r, len, x, y, z, mat, axis = "z") => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 20), mat); c.position.set(x, y, z); if (axis === "z") c.rotation.x = Math.PI / 2; if (axis === "x") c.rotation.z = Math.PI / 2; g.add(c); return c; };
-  const light = (x, y, z, power = 9, reach = 30, color = 0xffffff) => { const l = new THREE.PointLight(color, power, reach, 1.5); l.position.set(x, y, z); g.add(l); };
+  const light = (x, y, z, power = 9, reach = 30, color = 0xffffff) => { const l = new THREE.PointLight(color, power * 0.5, reach, 1.5); l.position.set(x, Math.min(y, H - 2.1), z); g.add(l); }; // lamps sit well below the ceiling and run at half power: no hot spots
   const fitting = (x, y, z, len, along = "z", w = 0.26) => { // a strip light in its housing
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(along === "z" ? w : len, along === "z" ? len : w), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(along === "z" ? w : len, along === "z" ? len : w), new THREE.MeshBasicMaterial({ color: 0xf6f1e6 }));
     p.rotation.x = Math.PI / 2; p.position.set(x, y, z); g.add(p);
     box(along === "z" ? w + 0.2 : len + 0.2, 0.09, along === "z" ? len + 0.2 : w + 0.2, x, y + 0.06, z, std(0xdedbd3));
   };
-  const wall = std(0xf2efe8, { emissive: 0xfff8ee, emissiveIntensity: kind === "logistics" ? 0.02 : 0.08 }), low = std(0xd9d5cc), steel = std(0xbfbcb4, { roughness: 0.45, metalness: 0.55, envMapIntensity: 0.9 }), copper = flat(accent), glowWhite = flat(0xffffff);
+  const wall = std(0xf0ede5, { emissive: 0xfff3e2, emissiveIntensity: 0.06 }), low = std(0xd9d5cc), steel = std(0xbfbcb4, { roughness: 0.45, metalness: 0.55, envMapIntensity: 0.9 }), copper = copperMetal(THREE, accent), glowWhite = flat(0xf3eee3);
   const doorMat = std(0xffffff, { map: tex.face, emissiveMap: tex.glow, emissive: 0xffffff, emissiveIntensity: 1.5, roughness: 0.5, metalness: 0.35, envMapIntensity: 0.7 });
 
   // floor, ceiling, walls
   let floorMat;
-  if (kind === "office") { const t = tex.tile.clone(); t.needsUpdate = true; t.repeat.set(W / 0.6, D / 0.6); floorMat = std(0xe2dfd8, { map: t, roughness: 0.2, envMapIntensity: 0.55 }); }
-  else floorMat = std({ hotel: 0xd6d2c9, logistics: 0xdcd8cf, medical: 0xc8c4bb }[kind], { roughness: { hotel: 0.5, logistics: 0.28, medical: 0.75 }[kind], envMapIntensity: 0.5 });
+  if (kind === "office") { const t = tex.tile.clone(); t.needsUpdate = true; t.repeat.set(W / 0.6, D / 0.6); floorMat = std(0xdcd9d2, { map: t, roughness: 0.42, envMapIntensity: 0.4 }); }
+  else floorMat = std({ hotel: 0xd6d2c9, logistics: 0xdcd8cf, medical: 0xc8c4bb }[kind], { roughness: { hotel: 0.6, logistics: 0.5, medical: 0.8 }[kind], envMapIntensity: 0.35 });
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat); fl.rotation.x = -Math.PI / 2; g.add(fl);
-  const ce = new THREE.Mesh(new THREE.PlaneGeometry(W, D), std(kind === "medical" ? 0xe9e5dc : 0xf6f3ec, { emissive: 0xfff8ee, emissiveIntensity: { office: 0.4, hotel: 0.3, logistics: 0.22, medical: 0.34 }[kind] })); ce.rotation.x = Math.PI / 2; ce.position.y = H; g.add(ce);
+  const ce = new THREE.Mesh(new THREE.PlaneGeometry(W, D), std(kind === "medical" ? 0xe6e2d9 : 0xeeebe3, { emissive: 0xfff3e2, emissiveIntensity: { office: 0.24, hotel: 0.22, logistics: 0.16, medical: 0.26 }[kind] })); ce.rotation.x = Math.PI / 2; ce.position.y = H; g.add(ce);
   box(W, H, 0.3, 0, H / 2, -D / 2, wall); box(W, H, 0.3, 0, H / 2, D / 2, wall); box(0.3, H, D, -W / 2, H / 2, 0, wall);
   if (kind !== "medical") box(0.3, H, D, W / 2, H / 2, 0, wall);
 
@@ -162,7 +168,7 @@ export function buildRoom(THREE, kind, accent, tex) {
   if (kind === "office") { // a floor of an office tower: raised tiles, a low tiled ceiling, strip lights over each aisle
     for (const x of [-12.4, -5.85, 0, 5.85, 12.4]) for (const z of [-7.4, 0, 7.4]) fitting(x, H - 0.04, z, 5.6);
     for (const z of [-7.4, 0, 7.4]) light(0, 3.8, z, 8.5); for (const x of [-5.85, 5.85]) light(x, 3.8, 0, 7, 26);
-    fitting(0, H - 0.04, -D / 2 + 0.7, 9, "x"); light(0, 3.6, -D / 2 + 2, 5, 14);
+
     box(1.5, 2.5, 0.08, 0, 1.25, -D / 2 + 0.2, low);
   } else if (kind === "hotel") { // a plant room: hot water cylinders, pipe runs, a louvred wall, and racks down one side
     for (const z of [-6, 5]) { tube(1.3, 6.4, -6.6, 1.85, z, std(0xe9e6de, { roughness: 0.6 })); for (const dz of [-2.2, 2.2]) box(2.2, 0.55, 0.5, -6.6, 0.28, z + dz, low); for (const dz of [-1.1, 1.1]) tube(1.33, 0.12, -6.6, 1.85, z + dz, steel); }
