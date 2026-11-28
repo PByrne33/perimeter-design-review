@@ -121,9 +121,10 @@ if (renderer) {
     draw();
   }
   function go(kind) {
-    if (move) return;
+    if (move || kind === inside) return;
     const target = kind ? pins[order.indexOf(kind)][1] : null;
-    if (still || !target) { wash.classList.add("on"); setTimeout(() => { show(kind); wash.classList.remove("on"); }, 180); return; }
+    // From one room to another there is nothing to fly through, so the paper closes and opens on the next room. The glide is only for going in from outside.
+    if (still || !target || inside) { move = { cut: true }; wash.classList.add("on"); setTimeout(() => { show(kind); wash.classList.remove("on"); move = null; }, 200); return; }
     from.copy(pos); to.copy(target); move = { t0: performance.now(), kind };
     requestAnimationFrame(step);
   }
