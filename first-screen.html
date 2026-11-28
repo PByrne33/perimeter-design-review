@@ -107,9 +107,11 @@ h2 { font-size: clamp(2rem, 3.5vw, 3.4rem); }
 .hint { font-family: var(--plate); font-size: 13.5px; font-weight: 500; color: var(--ink-2); padding: 0 var(--gutter) 58px; margin-top: 22px; margin: 0; display: flex; align-items: center; gap: 10px; }
 
 /* Gauge */
-.ch.wide { min-height: 0; padding: 12vh var(--gutter) 6vh; }
-.ch.wide .say { max-width: 44rem; }
-.gauge { max-width: 60rem; border-top: 1px solid var(--rule); padding-top: 16px; margin-top: 8px; }
+.ch.wide { min-height: 0; padding: 0 var(--gutter) 6vh; }
+.ch.wide .say { max-width: min(34rem, 44vw); }
+.ch.wide > [data-for]:not(.rated) { min-height: 100svh; margin-bottom: 42vh; display: flex; flex-direction: column; justify-content: center; }
+html:not(.gl) .ch.wide > [data-for]:not(.rated) { min-height: 0; margin-bottom: 0; padding-top: 9vh; }
+.gauge { max-width: min(34rem, 44vw); border-top: 1px solid var(--rule); padding-top: 16px; margin-top: 8px; }
 .gauge-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-bottom: 14px; }
 .gauge h3 { font: 500 17px/1.3 var(--sans); margin: 0; }
 .ctl { display: flex; align-items: center; gap: 12px; font-family: var(--plate); font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
@@ -169,7 +171,8 @@ html:not(.gl) .ch.last { min-height: 0; }
   .ch.first { min-height: 135svh; }
   .hold { justify-content: flex-end; padding-bottom: 34px; }
   .first .hold { justify-content: flex-end; padding-bottom: 22px; }
-  .say { max-width: none; }
+  .say, .ch.wide .say, .gauge { max-width: none; }
+  .ch.wide > [data-for]:not(.rated) { min-height: 0; margin-bottom: 0; padding-top: 12vh; }
   h1 { font-size: clamp(2.05rem, 10.4vw, 2.6rem); }
   .lede { margin-bottom: 22px; }
   .rated { grid-template-columns: minmax(0, 1fr); gap: 18px; }
@@ -187,14 +190,14 @@ html:not(.gl) .ch.last { min-height: 0; }
 <div class="veil"></div>
 <div class="tags" aria-hidden="true">
   <span class="tag c" data-at="0 7.2 12" data-show="0.75 2.3" data-show-owners="-1 0.55"><span data-for="buyers">Inference Hub<br>one retrofitted floor</span><span data-for="owners">One floor of spare space<br>fitted and run by Perimeter</span></span>
-  <span class="tag" data-at="305 86 -216" data-show="1.7 4.5"><span data-for="buyers">Your users</span><span data-for="owners">AI teams in your city</span></span>
+  <span class="tag" data-at="305 86 -216" data-show="1.7 5.3"><span data-for="buyers">Your users</span><span data-for="owners">AI teams in your city</span></span>
   <span class="tag c under" data-at="80 114 -60" data-show="1.7 2.75"><span data-for="buyers" data-fact="rtt_near">across town<br>3 ms round trip</span><span data-for="owners">compute sold across town</span></span>
   <span class="tag c" data-at="72 118 108" data-show="2.8 3.6">Perimeter Relay<br>one network across sites</span>
   <span class="tag c" data-at="72 50 -288" data-show="2.9 3.6">Inference Hub</span>
   <span class="tag c" data-at="375 54 72" data-show="2.9 3.6">Inference Hub</span>
-  <span class="tag" data-at="1250 44 -1700" data-show="3.7 4.6" data-for="buyers" data-fact="dist_far rtt_far">A remote region<br>2,400 mi · 70 ms round trip</span>
-  <span class="tag" data-at="1250 44 -1700" data-show="3.7 4.6" data-for="owners">A new data center<br>still waiting on the grid</span>
-  <span class="tag" data-at="770 150 -866" data-show="3.8 4.6">distance not to scale</span>
+  <span class="tag" data-at="1250 44 -1700" data-show="3.7 5.3" data-for="buyers" data-fact="dist_far rtt_far">A remote region<br>2,400 mi · 70 ms round trip</span>
+  <span class="tag" data-at="1250 44 -1700" data-show="3.7 5.3" data-for="owners">A new data center<br>still waiting on the grid</span>
+  <span class="tag" data-at="770 150 -866" data-show="3.8 5.3">distance not to scale</span>
 </div>
 <div class="grain"></div>
 <p class="src" aria-live="polite"></p>
@@ -326,7 +329,7 @@ html:not(.gl) .ch.last { min-height: 0; }
       <div class="row far"><span class="what">GPUs <data class="dim" data-fact="dist_far" value="2400" title="Distance to the remote GPUs in Perimeter's benchmark. Source: Perimeter Compute, Performance page.">2,400 mi</data> away</span><span class="eq" data-computed="rtt_far * round trips"><b data-far>70.0 s</b>= 70 ms × <var data-n>1,000</var></span><div class="track"><i class="bar" data-bar="far" style="--w:1"></i></div></div>
       <div class="row near"><span class="what">GPUs across town, on Perimeter</span><span class="eq" data-computed="rtt_near * round trips"><b data-near>3.0 s</b>= 3 ms × <var data-n>1,000</var></span><div class="track"><i class="bar" data-bar="near" style="--w:.042857"></i></div></div>
       <div class="axis" aria-hidden="true" data-computed="rtt_far * task_calls"><span>0 s</span><span>70 s</span></div>
-      <p class="note">Round trips × round-trip time, nothing else. The model and tool work is the same on both lines, so it is left out. Both lines are drawn at the same speed, so the far one takes about <span data-computed="rtt_far / rtt_near"><b data-ratio>23</b> times</span> as long. <button class="again" type="button">Draw them again</button></p>
+      <p class="note">Round trips × round-trip time, nothing else. The model and tool work is the same on both lines, so it is left out. Both lines are drawn at the same speed, and the two dots on the model make the same trips, so the far one takes about <span data-computed="rtt_far / rtt_near"><b data-ratio>23</b> times</span> as long. <button class="again" type="button">Draw them again</button></p>
     </div>
   </div>
   <div data-for="owners">
@@ -423,6 +426,7 @@ html:not(.gl) .ch.last { min-height: 0; }
       el.getAnimations().forEach((a) => a.cancel());
       el.animate([{ width: "0%" }, { width: `${(ms / MAX_MS) * 100}%` }], { duration: ms / SCALE, easing: "linear" });
     }
+    dispatchEvent(new CustomEvent("perimeter:draw", { detail: { near: (NEAR * n) / SCALE, far: (FAR * n) / SCALE } })); // the model makes the same two trips
   }
   $("[data-ratio]").textContent = Math.round(FAR / NEAR);
   $(".again").addEventListener("click", draw);
@@ -669,6 +673,13 @@ if (renderer) {
   loop.forEach((t, k) => rod(t, loop[(k + 1) % loop.length], 0.5, net));
   const runner = new THREE.Mesh(new THREE.SphereGeometry(4.2, 20, 14), net); scene.add(runner); // one request, carried round the line as the reader scrolls
 
+  // The sum, shown in the model: one dot goes across town and back, one goes to the remote region and back, at the same speed as the lines.
+  const nearDot = new THREE.Mesh(new THREE.SphereGeometry(10, 20, 14), copper), farDot = new THREE.Mesh(new THREE.SphereGeometry(13, 20, 14), ink);
+  nearDot.visible = farDot.visible = false; scene.add(nearDot, farDot);
+  let trip = null;
+  addEventListener("perimeter:draw", (e) => { trip = { t0: performance.now(), ...e.detail }; });
+  const there = (u) => 1 - Math.abs(1 - 2 * Math.min(Math.max(u, 0), 1)); // out and back
+
   // Position, target and lens for each chapter. A buyer starts among the GPUs and backs out; an owner starts at their building and walks in.
   const ROOM = [V(0, 2.3, 9.4), V(0, 2.15, -12), 58], FRONT = [V(0, 15, 104), V(0, 21, 0), 46], STREET = [V(44, 6, 96), V(-4, 25, 0), 50];
   const SHARED = [
@@ -722,7 +733,8 @@ if (renderer) {
     const k = 1 - Math.exp(-dt * 6.5);                   // the same glide at any frame rate
     const next = still ? goal : g < 0 ? goal : g + (goal - g) * k;
     const lean = Math.abs(mx - px) + Math.abs(my - py) > 0.002;
-    if (Math.abs(next - g) < 0.0004 && !dirty && !lean) return;
+    const going = trip && now - trip.t0 < trip.far + 300;
+    if (Math.abs(next - g) < 0.0004 && !dirty && !lean && !going) return;
     g = next; dirty = false; px += (mx - px) * k; py += (my - py) * k;
     const i = Math.min(Math.floor(g), KEYS.length - 2), t = smooth(clamp(g - i));
     const up = i === 0 || i === KEYS.length - 2 ? t * t : 1 - (1 - t) * (1 - t); // stay level through the doorway, climb early over rooftops, come down late
@@ -747,11 +759,13 @@ if (renderer) {
       need = Math.max(need, (covers[c] || 0) * Math.pow(o, 0.35)); // the paper outlasts the words, so they never fade over the open scene
     });
     if (W <= 760) { root.style.setProperty("--v1", `${(need * 100).toFixed(1)}%`); root.style.setProperty("--v2", `${(need * 100 + 22).toFixed(1)}%`); }
-    root.style.setProperty("--wash", (clamp((g - 4.25) / 0.6) * clamp((6 - g) / 0.22) * 0.9).toFixed(3));
-    net.opacity = clamp((g - 2.5) / 0.45) * clamp((5.9 - g) / 0.3); lit.opacity = net.opacity * 0.92;
+    root.style.setProperty("--wash", ((W > 760 ? clamp((g - 5.22) / 0.16) : clamp((g - 4.25) / 0.6)) * clamp((6 - g) / 0.22) * 0.9).toFixed(3)); // beside the sum the model stays clear; it is washed only when the three points pass over it
+    net.opacity = clamp((g - 2.5) / 0.45) * clamp((4.2 - g) / 0.4); lit.opacity = net.opacity * 0.92;
     const lap = clamp((g - 2.72) / 0.95) * loop.length, leg = Math.min(Math.floor(lap), loop.length - 1);
     runner.position.lerpVectors(loop[leg], loop[(leg + 1) % loop.length], lap - leg);
     if (hum) hum(g);
+    nearDot.visible = farDot.visible = !!trip && g > 4.7 && g < 5.5;
+    if (trip) { nearDot.position.lerpVectors(A, B, there((now - trip.t0) / trip.near)); farDot.position.lerpVectors(B, R, there((now - trip.t0) / trip.far)); }
     const here = Math.round(g);
     rail.forEach((a, k) => (k === here && g < 5.6 ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
     renderer.render(scene, cam);
