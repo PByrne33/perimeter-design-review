@@ -20,6 +20,16 @@
 .kinds > div { border-top: 1px solid var(--ink); padding-top: 12px; }
 .kinds h2 { font: 500 17px/1.3 var(--sans); margin: 0 0 6px; }
 .kinds p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+.kinds button, .where .out { font: 500 15px/1.3 var(--sans); color: var(--ink); background: none; border: 0; padding: 0; margin-top: 10px; cursor: pointer; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.kinds button:hover, .where .out:hover { text-decoration-thickness: 2px; }
+.kinds [aria-current] h2::before { content: ""; display: inline-block; width: 1.5px; height: 11px; margin: 0 9px -1px 3px; background: var(--copper); rotate: 40deg; }
+.stage .wash { position: absolute; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; transition: opacity var(--t-state) linear; }
+.stage .wash.on { opacity: 1; }
+.where { margin: 0; padding: 0 var(--gutter) 22px; min-height: 44px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; font-family: var(--plate); font-size: 15px; font-weight: 500; color: var(--copper-ink); visibility: hidden; }
+.where b { color: var(--ink); font-weight: 600; }
+.stage.inside + .where { visibility: visible; } .stage.inside .pinned { display: none; }
+.where .out { margin: 0; font-size: 15px; }
+html:not(.js) .kinds button { display: none; }
 @media (max-width: 820px) { .kinds { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; } .stage .pinned span { display: none; } }
 </style>
 </head>
@@ -34,32 +44,37 @@
 <section class="lead">
   <p class="eyebrow">A study</p>
   <h1>Four kinds of building, one fitted floor.</h1>
-  <p>Perimeter names four kinds of building and four kinds of spare space. The same model can show each: plain paper for the building, light and copper for the part Perimeter fits out.</p>
+  <p>Perimeter names four kinds of building and four kinds of spare space. The same model can show each: plain paper for the building, light and copper for the part Perimeter fits out. Step inside any of them: the room changes, the racks and the copper do not.</p>
 </section>
 <div class="stage" role="img" aria-label="Four paper models side by side: an office tower, a hotel, a logistics warehouse and a medical campus. In each, one small part is lit and outlined in copper.">
   <canvas></canvas>
+  <div class="wash"></div>
 </div>
+<p class="where" aria-live="polite"><span>Inside: <b></b>, <span></span></span><button class="out" type="button">Step back outside</button></p>
 <section class="kinds">
-  <div><h2>Office tower</h2><p>A floor of server rooms the tenants no longer use. It already has power and cooling.</p></div>
-  <div><h2>Hotel</h2><p>Plant space at the service end, alongside the equipment that heats and cools the rooms.</p></div>
-  <div><h2>Logistics warehouse</h2><p>A mechanical room at the end of the shed, with the floor loading and height racks need.</p></div>
-  <div><h2>Medical campus</h2><p>One deck of the parking structure, built to carry weight and easy to reach.</p></div>
+  <div><h2>Office tower</h2><p>A floor of server rooms the tenants no longer use. It already has power and cooling.</p><button type="button" data-kind="office">Step inside</button></div>
+  <div><h2>Hotel</h2><p>Plant space at the service end, alongside the equipment that heats and cools the rooms.</p><button type="button" data-kind="hotel">Step inside</button></div>
+  <div><h2>Logistics warehouse</h2><p>A mechanical room at the end of the shed, with the floor loading and height racks need.</p><button type="button" data-kind="logistics">Step inside</button></div>
+  <div><h2>Medical campus</h2><p>One deck of the parking structure, built to carry weight and easy to reach.</p><button type="button" data-kind="medical">Step inside</button></div>
 </section>
 <footer class="foot"><p>The building kinds and the spaces are from Perimeter's home and owner pages. Which space goes with which building is my illustration, not a claim about any site. A design exercise by Pierre Byrne, November 2026.</p></footer>
 
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+<script>document.documentElement.classList.add("js");</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 <script type="module">
 import * as THREE from "three";
-import { KINDS, buildSite, facade } from "../kinds.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { KINDS, buildSite, buildRoom, makeTextures, facade } from "../kinds.js";
 const stage = document.querySelector(".stage"), canvas = stage.querySelector("canvas");
 let renderer; try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch { stage.style.display = "none"; }
 if (renderer) {
   const PAPER = new THREE.Color("#F1EFE8"), scene = new THREE.Scene(); scene.background = PAPER; scene.fog = new THREE.Fog(PAPER, 500, 1500);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xe4dfd4, 1.7));
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xe4dfd4, 1.5); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff6ea, 2.5); sun.position.set(160, 260, 200); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -260, right: 260, top: 200, bottom: -200, near: 20, far: 800 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 1; sun.shadow.radius = 5; scene.add(sun);
-  const mat = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.94 });
+  const mat = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.94, envMapIntensity: 0.25 });
   const m = { paper: facade(mat(0xf2efe7)), plain: mat(0xf2efe7), low: mat(0xe2ded4), lit: new THREE.MeshBasicMaterial({ color: 0xfff4e2 }), line: new THREE.MeshBasicMaterial({ color: 0xb4612c }), ink: 0x0d1822 };
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), mat(0xeeebe3)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
   const cam = new THREE.PerspectiveCamera(30, 1, 1, 3000), order = Object.keys(KINDS), pins = [];
@@ -79,12 +94,51 @@ if (renderer) {
         pins.push([el, new THREE.Vector3(...pin)]);
       });
     }
-    if (wide) { cam.position.set(54, 118, 318); cam.lookAt(0, 20, 0); cam.fov = 30; } else { cam.position.set(190, 230, 300); cam.lookAt(0, 8, 0); cam.fov = 34; }
-    cam.updateProjectionMatrix(); renderer.render(scene, cam);
-    const p = new THREE.Vector3();
+    home = wide ? [new THREE.Vector3(54, 118, 318), new THREE.Vector3(0, 20, 0), 30] : [new THREE.Vector3(190, 230, 300), new THREE.Vector3(0, 8, 0), 34];
+    if (!inside) { pos.copy(home[0]); look.copy(home[1]); fov = home[2]; }
+    draw();
+  }
+  // Stepping inside: the camera heads for the fitted part, the paper closes over it, and it opens again in the room. Only when asked.
+  const tex = makeTextures(THREE, "#B4612C", renderer.capabilities.getMaxAnisotropy()), rooms = {}, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wash = stage.querySelector(".wash"), where = document.querySelector(".where"), pos = new THREE.Vector3(), look = new THREE.Vector3(), from = new THREE.Vector3(), to = new THREE.Vector3(), side = new THREE.Vector3(), p = new THREE.Vector3();
+  let home, inside = null, fov = 30, move = null, mx = 0, my = 0;
+  function draw() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    cam.fov = fov * (inside && w / h < 1 ? 1.25 : 1); cam.position.copy(pos); cam.lookAt(look); cam.updateProjectionMatrix();
+    if (!still) { const reach = pos.distanceTo(look) * 0.012; side.setFromMatrixColumn(cam.matrixWorld, 0); cam.position.addScaledVector(side, mx * reach); cam.position.y -= my * reach * 0.5; cam.lookAt(look); }
+    renderer.render(scene, cam);
     for (const [el, at] of pins) { p.copy(at).project(cam); el.style.transform = `translate(${((p.x * 0.5 + 0.5) * w).toFixed(1)}px, ${((-p.y * 0.5 + 0.5) * h).toFixed(1)}px)`; }
   }
+  function show(kind) { // swap what is on stage, behind the paper
+    Object.values(rooms).forEach((r) => (r.group.visible = false));
+    inside = kind; stage.classList.toggle("inside", !!kind); sun.visible = !kind; hemi.intensity = kind ? 1.75 : 1.5; scene.fog.near = kind ? 4000 : 500; scene.fog.far = kind ? 9000 : 1500;
+    document.querySelectorAll(".kinds > div").forEach((d) => d.toggleAttribute("aria-current", d.querySelector("button").dataset.kind === kind));
+    if (kind) {
+      const r = (rooms[kind] ||= (() => { const r = buildRoom(THREE, kind, "#B4612C", tex); r.group.position.set(0, -900, 0); scene.add(r.group); return r; })());
+      r.group.visible = true; pos.set(r.eye[0], r.eye[1] - 900, r.eye[2]); look.set(r.look[0], r.look[1] - 900, r.look[2]); fov = r.fov;
+      where.querySelector("b").textContent = KINDS[kind].name; where.querySelector("span span").textContent = KINDS[kind].where;
+    } else { pos.copy(home[0]); look.copy(home[1]); fov = home[2]; }
+    draw();
+  }
+  function go(kind) {
+    if (move) return;
+    const target = kind ? pins[order.indexOf(kind)][1] : null;
+    if (still || !target) { wash.classList.add("on"); setTimeout(() => { show(kind); wash.classList.remove("on"); }, 180); return; }
+    from.copy(pos); to.copy(target); move = { t0: performance.now(), kind };
+    requestAnimationFrame(step);
+  }
+  function step(now) {
+    const t = Math.min((now - move.t0) / 620, 1), e = t * t * (3 - 2 * t);
+    pos.lerpVectors(from, to, e * 0.72); look.lerpVectors(home[1], to, e); draw();
+    if (t > 0.62) wash.classList.add("on");
+    if (t < 1) return requestAnimationFrame(step);
+    const kind = move.kind; move = null; setTimeout(() => { show(kind); wash.classList.remove("on"); }, 120);
+  }
+  document.querySelectorAll(".kinds button").forEach((b) => b.addEventListener("click", () => { stage.scrollIntoView({ block: "nearest" }); go(b.dataset.kind); }));
+  document.querySelector(".where .out").addEventListener("click", () => go(null));
+  stage.addEventListener("pointermove", (e) => { const r = stage.getBoundingClientRect(); mx = ((e.clientX - r.left) / r.width) * 2 - 1; my = ((e.clientY - r.top) / r.height) * 2 - 1; if (!move) draw(); });
   addEventListener("resize", lay); lay();
+  const want = new URLSearchParams(location.search).get("inside"); if (KINDS[want]) show(want);
 }
 </script>
 </body>

@@ -82,3 +82,101 @@ export function facade(material) {
   };
   return material;
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Interiors. Each kind of building has a different kind of spare space, so the same racks sit in four different rooms.
+
+// Textures drawn once in the browser: a cabinet face (switches and GPU servers behind a perforated door), its lights, and a floor tile.
+export function makeTextures(THREE, accent, aniso = 8) {
+  const w = 256, h = 640, mk = (a, b) => { const c = document.createElement("canvas"); c.width = a; c.height = b; return c; };
+  const c = mk(w, h), e = mk(w, h), x = c.getContext("2d"), y = e.getContext("2d");
+  y.fillStyle = "#000"; y.fillRect(0, 0, w, h); x.fillStyle = "#17191d"; x.fillRect(0, 0, w, h);
+  const led = (px, py, col, sz = 3) => { x.fillStyle = col; x.fillRect(px, py, sz, sz); y.fillStyle = col; y.fillRect(px - 1, py - 1, sz + 2, sz + 2); };
+  let top = 24;
+  const unit = (uh, gpu, k = 0) => {
+    x.fillStyle = "#30343a"; x.fillRect(20, top, w - 40, uh - 3); x.fillStyle = "#4b5058"; x.fillRect(20, top, w - 40, 2); x.fillStyle = "#22252a"; x.fillRect(20, top + uh - 5, w - 40, 2);
+    if (gpu) {
+      const r = Math.min((uh - 16) / 2, 15);
+      for (let i = 0; i < 6; i++) { const cx = 56 + i * ((w - 112) / 5), cy = top + uh / 2 - 1;
+        x.fillStyle = "#0f1114"; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.strokeStyle = "#565b63"; x.lineWidth = 1.5; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
+        x.fillStyle = "#3a3e45"; x.beginPath(); x.arc(cx, cy, r * 0.3, 0, 7); x.fill(); }
+      x.fillStyle = "#5d626a"; x.fillRect(24, top + 10, 4, uh - 24); x.fillRect(w - 28, top + 10, 4, uh - 24);
+      led(32, top + 8, "#f4f6f8"); if (k % 4 !== 2) led(32, top + 15, accent);
+    } else for (let i = 0; i < 26; i++) { x.fillStyle = "#0f1114"; x.fillRect(34 + i * 7.2, top + 5, 5, uh - 14); if ((i * 7 + k) % 4) led(35 + i * 7.2, top + uh - 8, (i + k) % 6 ? "#f4f6f8" : accent, 2); }
+    top += uh;
+  };
+  unit(22, false, 1); unit(22, false, 2); for (let k = 0; k < 8; k++) unit(66, true, k); unit(22, false, 3);
+  x.fillStyle = "rgba(206, 203, 195, .42)"; x.fillRect(0, 0, w, h);
+  x.fillStyle = "rgba(12, 14, 17, .5)"; for (let py = 20; py < h - 16; py += 6) for (let px = (py / 6) % 2 ? 19 : 22; px < w - 18; px += 6) x.fillRect(px, py, 2.4, 2.4);
+  x.fillStyle = "#cfccc4"; x.fillRect(0, 0, w, 14); x.fillRect(0, h - 12, w, 12); x.fillRect(0, 0, 13, h); x.fillRect(w - 13, 0, 13, h);
+  x.fillStyle = "rgba(0, 0, 0, .4)"; x.fillRect(0, 0, 2, h); x.fillRect(w - 2, 0, 2, h); x.fillStyle = "#7f7c76"; x.fillRect(w - 36, h / 2 - 44, 7, 88);
+  const t = (cv) => { const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = aniso; return tx; };
+  const tc = mk(128, 128), tx2 = tc.getContext("2d");
+  tx2.fillStyle = "#edeae3"; tx2.fillRect(0, 0, 128, 128); tx2.strokeStyle = "#c9c5bc"; tx2.lineWidth = 2; tx2.strokeRect(1, 1, 126, 126); tx2.fillStyle = "rgba(255,255,255,.5)"; tx2.fillRect(3, 3, 122, 1.5);
+  const tile = t(tc); tile.wrapS = tile.wrapT = THREE.RepeatWrapping;
+  return { face: t(c), glow: t(e), tile };
+}
+
+const ROOMS = { // width, height, depth of each space, and what its floor is
+  office: { size: [30, 4.6, 24], rows: [-9, -2.7, 2.7, 9], eye: [0, 1.9, 9.2], look: [0, 1.75, -12], fov: 58 },
+  hotel: { size: [22, 6.4, 28], rows: [3.4, 8.2], eye: [-0.2, 2.3, 12.2], look: [0.4, 2.2, -14], fov: 62 },
+  logistics: { size: [15, 9.6, 30], rows: [-3.3, 3.3], eye: [0, 2.2, 12.4], look: [0, 3.6, -15], fov: 62 },
+  medical: { size: [28, 3.5, 34], rows: [2.6, 8], eye: [-6.4, 1.75, 15.6], look: [0.6, 1.45, -17], fov: 62 },
+};
+
+// buildRoom(THREE, kind, accent, tex) returns { group, eye, look, fov }. The group is self-lit; show one at a time.
+export function buildRoom(THREE, kind, accent, tex) {
+  const R = ROOMS[kind], [W, H, D] = R.size, g = new THREE.Group();
+  const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0, envMapIntensity: 0.3, ...o });
+  const flat = (color) => new THREE.MeshBasicMaterial({ color });
+  const box = (w, h, d, x, y, z, mat) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); b.position.set(x, y, z); g.add(b); return b; };
+  const tube = (r, len, x, y, z, mat, axis = "z") => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 20), mat); c.position.set(x, y, z); if (axis === "z") c.rotation.x = Math.PI / 2; if (axis === "x") c.rotation.z = Math.PI / 2; g.add(c); return c; };
+  const light = (x, y, z, power = 9, reach = 30, color = 0xffffff) => { const l = new THREE.PointLight(color, power, reach, 1.5); l.position.set(x, y, z); g.add(l); };
+  const wall = std(0xf0ede5), low = std(0xd9d5cc), steel = std(0xbfbcb4, { roughness: 0.45, metalness: 0.55, envMapIntensity: 0.9 }), copper = flat(accent), glowWhite = flat(0xffffff);
+  const doorMat = std(0xffffff, { map: tex.face, emissiveMap: tex.glow, emissive: 0xffffff, emissiveIntensity: 1.5, roughness: 0.5, metalness: 0.35, envMapIntensity: 0.7 });
+
+  // floor, ceiling, walls
+  let floorMat;
+  if (kind === "office") { const t = tex.tile.clone(); t.needsUpdate = true; t.repeat.set(W / 0.6, D / 0.6); floorMat = std(0xe2dfd8, { map: t, roughness: 0.2, envMapIntensity: 0.55 }); }
+  else floorMat = std({ hotel: 0xd6d2c9, logistics: 0xdcd8cf, medical: 0xc8c4bb }[kind], { roughness: { hotel: 0.5, logistics: 0.28, medical: 0.75 }[kind], envMapIntensity: 0.5 });
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat); fl.rotation.x = -Math.PI / 2; g.add(fl);
+  const ce = new THREE.Mesh(new THREE.PlaneGeometry(W, D), std(kind === "medical" ? 0xe6e2d9 : 0xf4f1ea)); ce.rotation.x = Math.PI / 2; ce.position.y = H; g.add(ce);
+  box(W, H, 0.3, 0, H / 2, -D / 2, wall); box(W, H, 0.3, 0, H / 2, D / 2, wall); box(0.3, H, D, -W / 2, H / 2, 0, wall);
+  if (kind !== "medical") box(0.3, H, D, W / 2, H / 2, 0, wall);
+
+  // the racks: the same cabinets in every room, with a copper busway bringing them power
+  const per = Math.floor((D - 5) / 0.92), cab = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 2.4, 0.86), [doorMat, doorMat, steel, steel, steel, steel], R.rows.length * per), m4 = new THREE.Matrix4();
+  let n = 0; for (const x of R.rows) for (let k = 0; k < per; k++) cab.setMatrixAt(n++, m4.makeTranslation(x, 1.2, -D / 2 + 2.2 + k * 0.92));
+  g.add(cab);
+  for (const x of R.rows) { box(1.24, 0.1, per * 0.92, x, 2.46, -D / 2 + 1.8 + (per * 0.92) / 2, steel); box(0.16, 0.12, per * 0.92, x, 2.72, -D / 2 + 1.8 + (per * 0.92) / 2, copper); }
+
+  if (kind === "office") { // a floor of an office tower: raised tiles, a low tiled ceiling, strip lights over each aisle
+    for (const x of [-5.85, 0, 5.85]) for (const z of [-7, 0, 7]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 5.4), glowWhite); p.rotation.x = Math.PI / 2; p.position.set(x, H - 0.03, z); g.add(p); if (x === 0) light(0, 3.8, z, 8.5); }
+    box(1.5, 2.5, 0.08, 0, 1.25, -D / 2 + 0.2, low);
+  } else if (kind === "hotel") { // a plant room: hot water cylinders, pipe runs, a louvred wall, and racks down one side
+    for (const z of [-6, 5]) { tube(1.3, 6.4, -6.6, 1.85, z, std(0xe9e6de, { roughness: 0.6 })); for (const dz of [-2.2, 2.2]) box(2.2, 0.55, 0.5, -6.6, 0.28, z + dz, low); for (const dz of [-1.1, 1.1]) tube(1.33, 0.12, -6.6, 1.85, z + dz, steel); }
+    for (const [x, c] of [[-9.6, low], [-8.9, low], [-8.2, copper]]) tube(0.16, D - 1, x, H - 1.1, 0, c);
+    for (const z of [-9, -2, 9]) tube(0.16, H - 1.3, -8.2, (H - 1.1) / 2, z, copper, "y");
+    for (let k = 0; k < 9; k++) box(0.12, 0.22, 7.5, -W / 2 + 0.3, 1.6 + k * 0.36, -2, low);
+    for (const z of [-8, 0, 8]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 4.4), glowWhite); p.rotation.x = Math.PI / 2; p.position.set(1, H - 0.4, z); g.add(p); box(0.5, 0.1, 4.6, 1, H - 0.35, z, low); if (z) light(1, H - 1.4, z, 16, 34); }
+    box(1.4, 2.4, 0.08, -2, 1.2, -D / 2 + 0.2, low);
+  } else if (kind === "logistics") { // a tall mechanical room at the end of a shed: roof trusses, high lights, a shutter door
+    for (let z = -D / 2 + 3; z < D / 2; z += 6) { box(W, 0.22, 0.22, 0, H - 0.6, z, steel); box(W, 0.22, 0.22, 0, H - 2.1, z, steel); for (let x = -W / 2 + 1.5; x < W / 2; x += 3) box(0.14, 1.5, 0.14, x, H - 1.35, z, steel); }
+    for (const z of [-9, 0, 9]) { box(0.9, 0.16, 0.9, 0, H - 2.5, z, glowWhite); box(1.1, 0.5, 1.1, 0, H - 2.2, z, steel); light(0, H - 3.2, z, 26, 40); }
+    for (let k = 0; k < 15; k++) box(6.4, 0.26, 0.12, 0, 0.2 + k * 0.3, -D / 2 + 0.25, k % 2 ? low : wall);
+    box(6.8, 0.3, 0.3, 0, 4.85, -D / 2 + 0.3, steel);
+    for (const x of [-0.95, 0.95]) box(0.045, 0.02, D - 2, x, 0.012, 0, copper); // the marked walkway
+  } else { // one deck of a parking structure: a low ceiling on round columns, marked bays, daylight along the open side
+    for (const z of [-12, -4, 4, 12]) { box(W, 0.55, 0.7, 0, H - 0.27, z, std(0xd9d5cc)); for (const x of [-10, -1, 13.2]) tube(0.36, H, x, H / 2, z, std(0xe9e5dc), "y"); }
+    for (let z = -D / 2 + 2.5; z < D / 2 - 1; z += 2.6) box(4.8, 0.02, 0.12, -11.2, 0.012, z, flat(0xf4f1ea));
+    box(0.3, 1.1, D, W / 2, 0.55, 0, std(0xe4e0d7)); box(0.4, 0.5, D, W / 2, H - 0.25, 0, std(0xd4d0c7));
+    const sky = new THREE.Mesh(new THREE.PlaneGeometry(D + 30, 14), flat(0xfbf7ee)); sky.rotation.y = -Math.PI / 2; sky.position.set(W / 2 + 9, 2, 0); g.add(sky);
+    for (const [bx, bh, bz] of [[5, 5.4, -10], [7, 3.6, 2], [4.5, 6.2, 11]]) box(3, bh, 5, W / 2 + bx, bh / 2 - 1.5, bz, flat(0xeae6dc)); // the town outside
+    for (const z of [-10, 0, 10]) { light(W / 2 - 1, 2.2, z, 22, 26, 0xfff3de); const p = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 2.6), glowWhite); p.rotation.x = Math.PI / 2; p.position.set(-5, H - 0.6, z); g.add(p); }
+    light(-5, 2.6, 0, 9, 26);
+    const x0 = 0.6, x1 = 10.2; // a fenced enclosure round the racks
+    for (let z = -D / 2 + 1; z <= D / 2 - 1.5; z += 2.4) for (const x of [x0, x1]) box(0.07, 2.9, 0.07, x, 1.45, z, steel);
+    for (const x of [x0, x1]) for (const yy of [0.12, 1.5, 2.9]) box(0.05, 0.05, D - 2.5, x, yy, -0.25, steel);
+  }
+  return { group: g, eye: R.eye, look: R.look, fov: R.fov };
+}
