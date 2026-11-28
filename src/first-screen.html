@@ -188,7 +188,9 @@ html:not(.gl) .ch.last { min-height: 0; }
   <span class="tag c" data-at="0 7.2 12" data-show="0.75 2.3" data-show-owners="-1 0.55"><span data-for="buyers">Inference Hub<br>one retrofitted floor</span><span data-for="owners">One floor of spare space<br>fitted and run by Perimeter</span></span>
   <span class="tag" data-at="305 86 -216" data-show="1.7 4.5"><span data-for="buyers">Your users</span><span data-for="owners">AI teams in your city</span></span>
   <span class="tag c under" data-at="80 114 -60" data-show="1.7 2.75"><span data-for="buyers" data-fact="rtt_near">across town<br>{{t:rtt_near}} round trip</span><span data-for="owners">compute sold across town</span></span>
-  <span class="tag c" data-at="252 118 144" data-show="2.8 3.6">Perimeter Relay<br>one network across sites</span>
+  <span class="tag c" data-at="72 118 108" data-show="2.8 3.6">Perimeter Relay<br>one network across sites</span>
+  <span class="tag c" data-at="72 50 -288" data-show="2.9 3.6">Inference Hub</span>
+  <span class="tag c" data-at="375 54 72" data-show="2.9 3.6">Inference Hub</span>
   <span class="tag" data-at="1500 114 -2000" data-show="3.7 4.6" data-for="buyers" data-fact="dist_far rtt_far">to a remote region<br>{{t:dist_far}} · {{t:rtt_far}} round trip</span>
 </div>
 <div class="grain"></div>
@@ -508,11 +510,20 @@ if (renderer) {
   })();
   const paper = mat(0xf2efe7), paperLow = mat(0xcfcabd), rackMat = mat(0xc4c1b9, { roughness: 0.42, metalness: 0.55, envMapIntensity: 0.9 });
   const doorMat = mat(0xffffff, { map: face, emissiveMap: glow, emissive: 0xffffff, emissiveIntensity: 1.5, roughness: 0.5, metalness: 0.35, envMapIntensity: 0.7 });
-  paper.onBeforeCompile = (sh) => { // a faint line at every floor, on walls only
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vH;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\n#ifdef USE_INSTANCING\nvH = (modelMatrix * instanceMatrix * vec4(position, 1.0)).y;\n#else\nvH = (modelMatrix * vec4(position, 1.0)).y;\n#endif");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vH;")
-      .replace("#include <color_fragment>", "#include <color_fragment>\nfloat fy = vH / 4.17; float fw = fwidth(fy); float ln = 1.0 - smoothstep(0.035, 0.035 + fw * 1.5, fract(fy));\ndiffuseColor.rgb *= 1.0 - 0.13 * ln * step(0.00001, fw) * (1.0 - smoothstep(0.25, 0.6, fw));");
+  const wallMat = mat(0xf2efe7);                           // plain walls for the inside of the room
+  paper.onBeforeCompile = (sh) => { // every outside wall gets floors: a slab line, a band of glass, and mullions. It fades out with distance.
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vP;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n#ifdef USE_INSTANCING\nvP = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz;\n#else\nvP = (modelMatrix * vec4(position, 1.0)).xyz;\n#endif");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vP;")
+      .replace("#include <color_fragment>", `#include <color_fragment>
+        float fy = vP.y / 4.17, fw = fwidth(fy), fl = fract(fy);
+        float wall = step(0.00001, fw) * step(0.6, vP.y), lod = 1.0 - smoothstep(0.22, 0.55, fw);
+        float slab = 1.0 - smoothstep(0.04, 0.04 + fw * 1.5, fl);
+        float glass = smoothstep(0.28, 0.28 + fw * 1.5, fl) * (1.0 - smoothstep(0.84, 0.84 + fw * 1.5, fl));
+        float mx = (vP.x + vP.z) / 3.4, mw = fwidth(mx);
+        float mull = (1.0 - smoothstep(0.07, 0.07 + mw * 1.5, fract(mx))) * (1.0 - smoothstep(0.18, 0.45, mw));
+        diffuseColor.rgb *= 1.0 - wall * lod * (0.14 * slab + 0.085 * glass * (1.0 - mull));
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.93, 0.965, 1.0), wall * lod * glass * (1.0 - mull) * 0.7);`);
   };
   const copper = new THREE.MeshBasicMaterial({ color: COPPER }), ink = new THREE.MeshBasicMaterial({ color: INK });
   const box = (w, h, d, x, y, z, m = paper, shadow = true) => {
@@ -545,10 +556,10 @@ if (renderer) {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(50, 40); t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; })();
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 24), mat(0xe2dfd8, { map: tile, roughness: 0.2, envMapIntensity: 0.55 }));
   floor.rotation.x = -Math.PI / 2; floor.position.y = 0.305; floor.receiveShadow = true; scene.add(floor);
-  box(30, HUB_H, 0.4, 0, HUB_H / 2, -12);
-  box(0.4, HUB_H, 24, -15, HUB_H / 2, 0);
-  box(0.4, HUB_H, 24, 15, HUB_H / 2, 0);
-  for (const x of [-14.5, -7, 7, 14.5]) box(0.7, HUB_H, 0.7, x, HUB_H / 2, 11.6);
+  box(30, HUB_H, 0.4, 0, HUB_H / 2, -12, wallMat);
+  box(0.4, HUB_H, 24, -15, HUB_H / 2, 0, wallMat);
+  box(0.4, HUB_H, 24, 15, HUB_H / 2, 0, wallMat);
+  for (const x of [-14.5, -7, 7, 14.5]) box(0.7, HUB_H, 0.7, x, HUB_H / 2, 11.6, wallMat);
   box(30.4, 0.35, 0.35, 0, HUB_H, 12.1, copper, false);          // the copper line on the building
   for (const [w, d, x, z] of [[30.4, 0.3, 0, 12.1], [30.4, 0.3, 0, -12.1], [0.3, 24.4, -15.1, 0], [0.3, 24.4, 15.1, 0]]) box(w, 0.3, d, x, 0.32, z, copper, false);
   for (const x of [-5.85, 0, 5.85]) for (const z of [-7, 0, 7]) { // a strip light over every aisle
@@ -583,11 +594,12 @@ if (renderer) {
 
   // The city: paper blocks on a grid. One block in front of the hub is left open.
   const PITCH = 72, USERS = V(288, 0, -216);
-  const SITES = [[-3, -2, 44], [2, 3, 58], [5, 1, 48]]; // other sites in the same city: grid cell and height
+  const SITES = [[1, -4, 44], [2, 3, 58], [5, 1, 48]]; // other sites in the same city: grid cell and height
+  const TOWERS = [[2, -5, 104], [5, -5, 92], [-2, -4, 98], [6, -2, 86], [-4, 1, 82], [-1, -5, 90], [7, -4, 78], [1, 3, 74], [-5, -3, 88], [3, -6, 100]]; // a downtown, kept under the measured lines
   let seed = 11; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
   const lots = [];
   for (let i = -9; i <= 9; i++) for (let j = -9; j <= 9; j++) {
-    if ((i === 0 && (j === 0 || j === 1)) || (i === 4 && j === -3) || SITES.some(([a, b]) => a === i && b === j)) continue;
+    if ((i === 0 && (j === 0 || j === 1)) || (i === 4 && j === -3) || [...SITES, ...TOWERS].some(([a, b]) => a === i && b === j)) continue;
     const cx = i * PITCH, cz = j * PITCH, far = Math.hypot(cx, cz);
     for (let k = 0, kn = 1 + Math.floor(rnd() * 3); k < kn; k++) {
       const w = 16 + rnd() * 26, d = 16 + rnd() * 26, h = (8 + rnd() * rnd() * 78) * (0.35 + 0.65 / (1 + far / 330));
@@ -598,10 +610,19 @@ if (renderer) {
   const pads = new THREE.InstancedMesh(new THREE.BoxGeometry(58, 0.5, 58), mat(0xf5f2eb), cells.length);  // each block stands on a pad, so the gaps read as streets
   cells.forEach(([i, j], k) => pads.setMatrixAt(k, m4.makeTranslation(i * PITCH, 0.25, j * PITCH)));
   pads.receiveShadow = true; scene.add(pads);
+  for (const [i, j, h] of TOWERS) { // a wide base, a slimmer shaft, a crown
+    const x = i * PITCH, z = j * PITCH;
+    lots.push([44, h * 0.34, 40, x, z], [30, h * 0.9, 27, x + 3, z - 2], [18, h, 16, x + 5, z - 3]);
+  }
+  const caps = [];
+  for (const [w, h, d, x, z] of lots) if (h > 22 && w > 17) caps.push([w * 0.42, h + 3.4, d * 0.38, x + w * 0.14, z - d * 0.12], [w * 0.16, h + 1.6, d * 0.5, x - w * 0.26, z + d * 0.1]); // lift overruns and plant
   const unit = new THREE.BoxGeometry(1, 1, 1); unit.translate(0, 0.5, 0);
   const city = new THREE.InstancedMesh(unit, paper, lots.length);
   lots.forEach(([w, h, d, x, z], i) => city.setMatrixAt(i, m4.makeScale(w, h, d).setPosition(x, 0, z)));
   city.castShadow = city.receiveShadow = true; scene.add(city);
+  const plant = new THREE.InstancedMesh(unit, mat(0xe7e3da), caps.length);
+  caps.forEach(([w, h, d, x, z], i) => plant.setMatrixAt(i, m4.makeScale(w, h, d).setPosition(x, 0, z)));
+  plant.castShadow = true; scene.add(plant);
   edges(box(34, 84, 30, USERS.x, 42, USERS.z), INK, 0.8);         // where the users are
 
   // Two measured lines: across town in copper, to the remote region in ink.
@@ -613,23 +634,27 @@ if (renderer) {
 
   // Kept running: the other sites, and the Relay lines that tie them together. They fade in with that chapter.
   const net = new THREE.MeshBasicMaterial({ color: COPPER, transparent: true, opacity: 0 });
+  const lit = new THREE.MeshBasicMaterial({ color: 0xfff4e2, transparent: true, opacity: 0 });
+  const RING = [[30.6, 0.5, 0, 12.2], [30.6, 0.5, 0, -12.2], [0.5, 24.6, -15.2, 0], [0.5, 24.6, 15.2, 0]];
   const tops = SITES.map(([i, j, h]) => {
     const x = i * PITCH, z = j * PITCH;
-    edges(box(30, h, 24, x, h / 2, z), INK, 0.35);
-    for (const [w, d, dx, dz] of [[30.6, 0.5, 0, 12.2], [30.6, 0.5, 0, -12.2], [0.5, 24.6, -15.2, 0], [0.5, 24.6, 15.2, 0]]) box(w, 0.9, d, x + dx, 0.5, z + dz, net, false);
+    edges(box(30, h - HUB_H, 24, x, HUB_H + (h - HUB_H) / 2, z), INK, 0.35);
+    box(27, HUB_H, 21, x, HUB_H / 2, z, wallMat);                                        // the building's core
+    box(29.7, HUB_H - 0.7, 23.7, x, HUB_H / 2, z, lit, false);                           // its fitted floor, lit like the first
+    for (const y of [0.4, HUB_H]) for (const [w, d, dx, dz] of RING) box(w, 0.6, d, x + dx, y, z + dz, net, false);
     const top = V(x, TOP, z); rod(V(x, h, z), top, 0.3, net);
     const s = new THREE.Mesh(new THREE.SphereGeometry(2.2, 16, 12), net); s.position.copy(top); scene.add(s);
     return top;
   });
   const loop = [A, tops[0], tops[2], tops[1]]; // one closed line through every site: a perimeter
   loop.forEach((t, k) => rod(t, loop[(k + 1) % loop.length], 0.5, net));
+  const runner = new THREE.Mesh(new THREE.SphereGeometry(4.2, 20, 14), net); scene.add(runner); // one request, carried round the line as the reader scrolls
 
-  // Camera: one position for each chapter. Scrolling moves between them.
   // Position, target and lens for each chapter. A buyer starts among the GPUs and backs out; an owner starts at their building and walks in.
   const ROOM = [V(0, 2.3, 9.4), V(0, 2.15, -12), 58], FRONT = [V(0, 15, 104), V(0, 21, 0), 46], STREET = [V(44, 6, 96), V(-4, 25, 0), 50];
   const SHARED = [
     [V(-70, 210, 330), V(150, 30, -110), 42],
-    [V(-250, 420, 600), V(90, 0, 10), 42],
+    [V(-140, 235, 470), V(165, 12, -20), 44],
     [V(-520, 560, 720), V(1100, 0, -1500), 38],
     [V(-620, 760, 860), V(1100, 0, -1500), 38],
     [V(0, 2.5, 30), V(0, 2.3, -12), 48],
@@ -689,7 +714,9 @@ if (renderer) {
       if (!chapters[c].classList.contains("wide")) list.forEach((e) => { e.style.opacity = o.toFixed(2); e.style.translate = `0 ${((1 - o) * (l < 0 ? 26 : -18)).toFixed(1)}px`; });
     });
     root.style.setProperty("--wash", (clamp((g - 4.25) / 0.6) * clamp((6 - g) / 0.22) * 0.9).toFixed(3));
-    net.opacity = clamp((g - 2.5) / 0.45) * clamp((5.9 - g) / 0.3);
+    net.opacity = clamp((g - 2.5) / 0.45) * clamp((5.9 - g) / 0.3); lit.opacity = net.opacity * 0.92;
+    const lap = clamp((g - 2.72) / 0.95) * loop.length, leg = Math.min(Math.floor(lap), loop.length - 1);
+    runner.position.lerpVectors(loop[leg], loop[(leg + 1) % loop.length], lap - leg);
     if (hum) hum(g);
     const here = Math.round(g);
     rail.forEach((a, k) => (k === here && g < 5.6 ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
