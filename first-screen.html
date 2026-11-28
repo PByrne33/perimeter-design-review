@@ -6,6 +6,7 @@
 <title>Perimeter Compute: GPUs in weeks, in the same city as your users</title>
 <meta name="description" content="Design exercise: a first screen for AI teams buying compute from Perimeter Compute.">
 <meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' fill='%23F1EFE8'/%3E%3Cpath d='M3.500 3.500h13v13h-13z' fill='none' stroke='%230D1822' stroke-width='1.600'/%3E%3Cpath d='M3.500 14h13' stroke='%23B4612C' stroke-width='2.400'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -191,7 +192,9 @@ html:not(.gl) .ch.last { min-height: 0; }
   <span class="tag c" data-at="72 118 108" data-show="2.8 3.6">Perimeter Relay<br>one network across sites</span>
   <span class="tag c" data-at="72 50 -288" data-show="2.9 3.6">Inference Hub</span>
   <span class="tag c" data-at="375 54 72" data-show="2.9 3.6">Inference Hub</span>
-  <span class="tag" data-at="1500 114 -2000" data-show="3.7 4.6" data-for="buyers" data-fact="dist_far rtt_far">to a remote region<br>2,400 mi · 70 ms round trip</span>
+  <span class="tag" data-at="1250 44 -1700" data-show="3.7 4.6" data-for="buyers" data-fact="dist_far rtt_far">A remote region<br>2,400 mi · 70 ms round trip</span>
+  <span class="tag" data-at="1250 44 -1700" data-show="3.7 4.6" data-for="owners">A new data center<br>still waiting on the grid</span>
+  <span class="tag" data-at="770 150 -866" data-show="3.8 4.6">distance not to scale</span>
 </div>
 <div class="grain"></div>
 <p class="src" aria-live="polite"></p>
@@ -616,6 +619,11 @@ if (renderer) {
     const x = i * PITCH, z = j * PITCH;
     lots.push([44, h * 0.34, 40, x, z], [30, h * 0.9, 27, x + 3, z - 2], [18, h, 16, x + 5, z - 3]);
   }
+  for (let i = -19; i <= 19; i++) for (let j = -19; j <= 19; j++) { // outskirts: lower and sparser the further out
+    const ring = Math.max(Math.abs(i), Math.abs(j)); if (ring <= 9 || rnd() > 0.62 * Math.exp(-(ring - 9) / 4.5)) continue;
+    const w = 14 + rnd() * 22, d = 14 + rnd() * 22;
+    lots.push([w, 4 + rnd() * 9, d, i * PITCH + (rnd() - 0.5) * 30, j * PITCH + (rnd() - 0.5) * 30]);
+  }
   const caps = [];
   for (const [w, h, d, x, z] of lots) if (h > 22 && w > 17) caps.push([w * 0.42, h + 3.4, d * 0.38, x + w * 0.14, z - d * 0.12], [w * 0.16, h + 1.6, d * 0.5, x - w * 0.26, z + d * 0.1]); // lift overruns and plant
   const unit = new THREE.BoxGeometry(1, 1, 1); unit.translate(0, 0.5, 0);
@@ -628,11 +636,20 @@ if (renderer) {
   edges(box(34, 84, 30, USERS.x, 42, USERS.z), INK, 0.8);         // where the users are
 
   // Two measured lines: across town in copper, to the remote region in ink.
-  const TOP = 112, A = V(0, TOP, 0), B = V(USERS.x, TOP, USERS.z), R = V(2100, TOP, -2850);
+  const TOP = 112, A = V(0, TOP, 0), B = V(USERS.x, TOP, USERS.z), R = V(1250, TOP, -1700);
   rod(A, B, 0.7, copper); rod(V(0, HUB_H + UP_H, 0), A, 0.3, copper); rod(V(B.x, 84, B.z), B, 0.3, copper);
   for (const p of [A, B]) { const s = new THREE.Mesh(new THREE.SphereGeometry(2.2, 16, 12), copper); s.position.copy(p); scene.add(s); }
-  rod(B, R, 1.3, ink); rod(V(R.x, 40, R.z), R, 1, ink);
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) box(300, 40, 130, R.x - 520 + i * 340, 20, R.z - 110 + j * 220, paperLow, false);
+  const dir = R.clone().sub(B).normalize(), P1 = B.clone().addScaledVector(dir, 760), P2 = B.clone().addScaledVector(dir, 840), mid = P1.clone().lerp(P2, 0.5);
+  rod(B, P1, 1.3, ink); rod(P2, R, 1.3, ink); rod(V(R.x, 34, R.z), R, 1, ink);
+  rod(P1, V(mid.x - dir.x * 14, TOP + 26, mid.z - dir.z * 14), 1.3, ink); rod(V(mid.x - dir.x * 14, TOP + 26, mid.z - dir.z * 14), V(mid.x + dir.x * 14, TOP - 26, mid.z + dir.z * 14), 1.3, ink); rod(V(mid.x + dir.x * 14, TOP - 26, mid.z + dir.z * 14), P2, 1.3, ink); // the break: this line is drawn short
+  const far = mat(0xd9d4c8), farLow = mat(0xc9c4b7);
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { // six halls, plant on every roof
+    const x = R.x - 330 + i * 330, z = R.z - 95 + j * 190;
+    edges(box(270, 34, 104, x, 17, z, far, false), INK, 0.22);
+    for (let k = 0; k < 9; k++) box(16, 7, 60, x - 112 + k * 28, 37.5, z, farLow, false);
+  }
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) box(14, 16, 14, R.x + 540 + i * 30, 8, R.z - 60 + j * 34, farLow, false); // its own substation
+  edges(box(1270, 1.2, 520, R.x + 110, 0.6, R.z, mat(0xe4e0d6), false), INK, 0.18);
 
   // Kept running: the other sites, and the Relay lines that tie them together. They fade in with that chapter.
   const net = new THREE.MeshBasicMaterial({ color: COPPER, transparent: true, opacity: 0 });
@@ -657,8 +674,8 @@ if (renderer) {
   const SHARED = [
     [V(-70, 210, 330), V(150, 30, -110), 42],
     [V(-140, 235, 470), V(165, 12, -20), 44],
-    [V(-520, 560, 720), V(1100, 0, -1500), 38],
-    [V(-620, 760, 860), V(1100, 0, -1500), 38],
+    [V(-700, 1020, 1060), V(560, 0, -800), 40],
+    [V(-780, 1180, 1180), V(560, 0, -800), 40],
     [V(0, 2.5, 30), V(0, 2.3, -12), 48],
   ];
   const PATHS = { buyers: [ROOM, FRONT, ...SHARED], owners: [STREET, ROOM, ...SHARED] };
