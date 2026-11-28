@@ -13,6 +13,7 @@ The brief was one coded opening screen for AI teams buying compute, in a brand t
 | `system.html` | Type, colour, motion, the three things the brand never does, and what was cut. |
 | `research.html` | What was read, the trust problem, the site today, and where the brand could go. |
 | `studies/drawn-to-scale.html` | An earlier flat study, kept as a cut. |
+| `studies/buildings.html` | A study of four kinds of building in the same model. `kinds.js` draws them, and the first screen uses it for the sites on the network. |
 
 ## How it is built
 
