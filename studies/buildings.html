@@ -5,32 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perimeter Compute: four kinds of building</title>
 <meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' fill='%23F1EFE8'/%3E%3Cpath d='M3.500 3.500h13v13h-13z' fill='none' stroke='%230D1822' stroke-width='1.600'/%3E%3Cpath d='M3.500 14h13' stroke='%23B4612C' stroke-width='2.400'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../site.css">
 <style>
-.stage { position: relative; height: min(64vh, 600px); margin: 0 0 8px; overflow: hidden; }
-.lead { padding-top: clamp(28px, 5vh, 56px); padding-bottom: 0; }
+.lead { padding-top: clamp(24px, 4vh, 44px); padding-bottom: 0; }
+.lead h1 { font-size: clamp(2rem, 3.6vw, 3.4rem); margin-bottom: 14px; }
+.stage { position: relative; height: min(66vh, 640px); overflow: hidden; }
 .stage canvas { display: block; width: 100%; height: 100%; }
-.stage .pinned { position: absolute; left: 0; top: 0; font-family: var(--plate); font-size: 13.5px; font-weight: 500; line-height: 1.25; white-space: nowrap; padding: 0 0 9px 12px; translate: 0 -100%; color: var(--copper-ink); pointer-events: none; }
-.stage .pinned::before { content: ""; position: absolute; left: -3px; bottom: -3px; width: 6px; height: 6px; background: currentColor; }
-.stage .pinned b { display: block; color: var(--ink); font-weight: 600; }
-.kinds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 clamp(20px, 3vw, 48px); padding: 0 var(--gutter) 56px; }
-.kinds > div { border-top: 1px solid var(--ink); padding-top: 12px; }
-.kinds h2 { font: 500 17px/1.3 var(--sans); margin: 0 0 6px; }
-.kinds p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
-.kinds button, .where .out { font: 500 15px/1.3 var(--sans); color: var(--ink); background: none; border: 0; padding: 0; margin-top: 10px; cursor: pointer; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
-.kinds button:hover, .where .out:hover { text-decoration-thickness: 2px; }
-.kinds [aria-current] h2::before { content: ""; display: inline-block; width: 1.5px; height: 11px; margin: 0 9px -1px 3px; background: var(--copper); rotate: 40deg; }
+.stage.can canvas { cursor: pointer; }
 .stage .wash { position: absolute; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; transition: opacity var(--t-state) linear; }
 .stage .wash.on { opacity: 1; }
-.where { margin: 0; padding: 0 var(--gutter) 22px; min-height: 44px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; font-family: var(--plate); font-size: 15px; font-weight: 500; color: var(--copper-ink); visibility: hidden; }
-.where b { color: var(--ink); font-weight: 600; }
-.stage.inside + .where { visibility: visible; } .stage.inside .pinned { display: none; }
-.where .out { margin: 0; font-size: 15px; }
-html:not(.js) .kinds button { display: none; }
-@media (max-width: 820px) { .kinds { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; } .stage .pinned span { display: none; } }
+/* labels pinned to the model: a caption under each building outside, notes on what is whose inside */
+.stage .cap, .stage .note { position: absolute; left: 0; top: 0; font-family: var(--plate); font-size: 14px; font-weight: 500; line-height: 1.3; white-space: nowrap; }
+.stage .cap { translate: -50% 0; text-align: center; background: none; border: 0; padding: 6px 10px; color: var(--ink-2); cursor: pointer; }
+.stage .cap b { display: block; color: var(--ink); font-weight: 600; font-size: 15.5px; }
+.stage .cap i { display: block; font-style: normal; color: var(--copper-ink); margin-top: 3px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.stage .cap:hover i, .stage .cap.hot i { text-decoration-thickness: 2px; }
+/* inside: a two-line key, set on the ceiling where it is always legible */
+.stage .key { position: absolute; left: 50%; translate: -50% 0; top: 16px; white-space: nowrap; margin: 0; padding: 0; list-style: none; font-family: var(--plate); font-size: 14.5px; font-weight: 500; line-height: 1.5; color: var(--ink); pointer-events: none; }
+.stage .key li { padding-left: 16px; position: relative; }
+.stage .key li::before { content: ""; position: absolute; left: 0; top: .52em; width: 7px; height: 7px; background: currentColor; }
+.stage .key li.c { color: var(--copper-ink); }
+.stage .key b { font-weight: 600; }
+.stage.inside .cap, .stage:not(.inside) .key { display: none; }
+/* one row of controls under the view */
+.bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 26px; padding: 16px var(--gutter) 0; font-family: var(--plate); font-size: 15px; font-weight: 500; }
+.bar button { font: inherit; background: none; border: 0; padding: 4px 0; color: var(--ink-2); cursor: pointer; }
+.bar button[aria-current] { color: var(--ink); font-weight: 600; }
+.bar button[aria-current]::before { content: ""; display: inline-block; width: 1.5px; height: 11px; margin: 0 9px -1px 3px; background: var(--copper); rotate: 40deg; }
+.bar .out { margin-left: auto; color: var(--ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.bar .out[hidden] { display: none; }
+.about { margin: 0; padding: 10px var(--gutter) 44px; min-height: 5.2em; max-width: 46rem; color: var(--ink-2); }
+html:not(.js) .bar { display: none; }
+@media (max-width: 820px) { .stage .cap { font-size: 12.5px; padding: 4px; } .stage .cap b { font-size: 13.5px; } .stage .cap span { display: none; } .bar .out { margin-left: 0; width: 100%; text-align: left; } }
 </style>
 </head>
 <body>
@@ -44,19 +54,20 @@ html:not(.js) .kinds button { display: none; }
 <section class="lead">
   <p class="eyebrow">A study</p>
   <h1>Four kinds of building, one fitted floor.</h1>
-  <p>Perimeter names four kinds of building and four kinds of spare space. The same model can show each: plain paper for the building, light and copper for the part Perimeter fits out. Step inside any of them: the room changes, the racks and the copper do not.</p>
 </section>
-<div class="stage" role="img" aria-label="Four paper models side by side: an office tower, a hotel, a logistics warehouse and a medical campus. In each, one small part is lit and outlined in copper.">
+<div class="stage" role="img" aria-label="Four paper models side by side: an office tower, a hotel, a logistics warehouse and a medical campus. In each, one small part is lit and outlined in copper. Each can be entered.">
   <canvas></canvas>
+  <ul class="key"></ul>
   <div class="wash"></div>
 </div>
-<p class="where" aria-live="polite"><span>Inside: <b></b>, <span></span></span><button class="out" type="button">Step back outside</button></p>
-<section class="kinds">
-  <div><h2>Office tower</h2><p>A floor of server rooms the tenants no longer use. It already has power and cooling.</p><button type="button" data-kind="office">Step inside</button></div>
-  <div><h2>Hotel</h2><p>Plant space at the service end, alongside the equipment that heats and cools the rooms.</p><button type="button" data-kind="hotel">Step inside</button></div>
-  <div><h2>Logistics warehouse</h2><p>A mechanical room at the end of the shed, with the floor loading and height racks need.</p><button type="button" data-kind="logistics">Step inside</button></div>
-  <div><h2>Medical campus</h2><p>One deck of the parking structure, built to carry weight and easy to reach.</p><button type="button" data-kind="medical">Step inside</button></div>
-</section>
+<div class="bar">
+  <button type="button" data-kind="office">Office tower</button>
+  <button type="button" data-kind="hotel">Hotel</button>
+  <button type="button" data-kind="logistics">Logistics warehouse</button>
+  <button type="button" data-kind="medical">Medical campus</button>
+  <button type="button" class="out" hidden>Step back outside</button>
+</div>
+<p class="about" aria-live="polite">The building is plain paper. The lit part, with a copper line above and below it, is what Perimeter fits out. Choose one to step inside: the room changes, the racks and the copper do not.</p>
 <footer class="foot"><p>The building kinds and the spaces are from Perimeter's home and owner pages. Which space goes with which building is my illustration, not a claim about any site. A design exercise by Pierre Byrne, November 2026.</p></footer>
 
 <script>document.documentElement.classList.add("js");</script>
@@ -65,81 +76,113 @@ html:not(.js) .kinds button { display: none; }
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { KINDS, buildSite, buildRoom, makeTextures, facade } from "../kinds.js";
-const stage = document.querySelector(".stage"), canvas = stage.querySelector("canvas");
-let renderer; try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch { stage.style.display = "none"; }
+
+const stage = document.querySelector(".stage"), canvas = stage.querySelector("canvas"), about = document.querySelector(".about"), outBtn = document.querySelector(".bar .out");
+const INTRO = about.textContent;
+let renderer; try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch { stage.style.display = "none"; document.querySelector(".bar").style.display = "none"; }
 if (renderer) {
-  const PAPER = new THREE.Color("#F1EFE8"), scene = new THREE.Scene(); scene.background = PAPER; scene.fog = new THREE.Fog(PAPER, 500, 1500);
+  const PAPER = new THREE.Color("#F1EFE8"), ACCENT = "#B4612C", scene = new THREE.Scene(); scene.background = PAPER; scene.fog = new THREE.Fog(PAPER, 500, 1500);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
   const hemi = new THREE.HemisphereLight(0xffffff, 0xe4dfd4, 1.5); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff6ea, 2.5); sun.position.set(160, 260, 200); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -260, right: 260, top: 200, bottom: -200, near: 20, far: 800 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 1; sun.shadow.radius = 5; scene.add(sun);
   const mat = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.94, envMapIntensity: 0.25 });
-  const m = { paper: facade(mat(0xf2efe7)), plain: mat(0xf2efe7), low: mat(0xe2ded4), lit: new THREE.MeshBasicMaterial({ color: 0xfff4e2 }), line: new THREE.MeshBasicMaterial({ color: 0xb4612c }), ink: 0x0d1822 };
+  const lits = {}; // each building's fitted part has its own light, so the one under the pointer can brighten
+  const kit = (k) => ({ paper: facade(mat(0xf2efe7)), plain: mat(0xf2efe7), low: mat(0xe2ded4), lit: (lits[k] = new THREE.MeshBasicMaterial({ color: 0xfff1dc })), line: new THREE.MeshBasicMaterial({ color: ACCENT }), ink: 0x0d1822 });
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), mat(0xeeebe3)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-  const cam = new THREE.PerspectiveCamera(30, 1, 1, 3000), order = Object.keys(KINDS), pins = [];
-  let wide = null;
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.3, 9000), order = Object.keys(KINDS), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tex = makeTextures(THREE, ACCENT, renderer.capabilities.getMaxAnisotropy()), rooms = {}, sites = {}, hits = [], caps = {};
+  const wash = stage.querySelector(".wash"), key = stage.querySelector(".key"), pos = new THREE.Vector3(), look = new THREE.Vector3(), side = new THREE.Vector3(), p = new THREE.Vector3(), ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+  let wide = null, home, inside = null, fov = 30, busy = false, hot = null, mx = 0, my = 0, W = 1, H = 1;
+
   function lay() { // four in a row on a wide screen, two by two on a narrow one
-    const w = stage.clientWidth, h = stage.clientHeight, now = w / h > 1.25;
-    renderer.setSize(w, h, false); cam.aspect = w / h;
+    W = stage.clientWidth; H = stage.clientHeight; const now = W / H > 1.25;
+    renderer.setSize(W, H, false); cam.aspect = W / H;
     if (now !== wide) {
-      wide = now; for (let i = scene.children.length - 1; i >= 0; i--) if (scene.children[i].userData.site) scene.remove(scene.children[i]);
-      pins.length = 0; stage.querySelectorAll(".pinned").forEach((e) => e.remove());
+      wide = now; for (let i = scene.children.length - 1; i >= 0; i--) if (scene.children[i].userData.kind) scene.remove(scene.children[i]);
+      hits.length = 0; stage.querySelectorAll(".cap").forEach((e) => e.remove());
       order.forEach((k, i) => {
-        const x = wide ? (i - 1.5) * 96 : (i % 2 ? 50 : -50), z = wide ? 0 : i < 2 ? -52 : 52, before = scene.children.length;
+        const x = wide ? (i - 1.5) * 96 : (i % 2 ? 52 : -52), z = wide ? 0 : i < 2 ? -56 : 56, before = scene.children.length;
         const pad = new THREE.Mesh(new THREE.BoxGeometry(80, 0.5, 66), mat(0xf5f2eb)); pad.position.set(x, 0.25, z); pad.receiveShadow = true; scene.add(pad);
-        const { pin } = buildSite(THREE, scene, k, x, z, m);
-        for (let c = before; c < scene.children.length; c++) scene.children[c].userData.site = true;
-        const el = document.createElement("span"); el.className = "pinned"; el.innerHTML = `<b>${KINDS[k].name}</b><span>${KINDS[k].where}</span>`; stage.append(el);
-        pins.push([el, new THREE.Vector3(...pin)]);
+        const { pin } = buildSite(THREE, scene, k, x, z, kit(k));
+        for (let c = before; c < scene.children.length; c++) { scene.children[c].userData.kind = k; if (scene.children[c].isMesh) hits.push(scene.children[c]); }
+        sites[k] = { pin: new THREE.Vector3(...pin), foot: new THREE.Vector3(x, 0, z + 40) };
+        const el = document.createElement("button"); el.type = "button"; el.className = "cap"; el.dataset.kind = k;
+        el.innerHTML = `<b>${KINDS[k].name}</b><span>${KINDS[k].where}</span><i>Step inside</i>`; el.addEventListener("click", () => go(k));
+        el.addEventListener("pointerenter", () => heat(k)); el.addEventListener("pointerleave", () => heat(null)); stage.append(el); caps[k] = el;
       });
     }
-    home = wide ? [new THREE.Vector3(54, 118, 318), new THREE.Vector3(0, 20, 0), 30] : [new THREE.Vector3(190, 230, 300), new THREE.Vector3(0, 8, 0), 34];
-    if (!inside) { pos.copy(home[0]); look.copy(home[1]); fov = home[2]; }
+    home = wide ? [new THREE.Vector3(48, 96, 330), new THREE.Vector3(0, 12, 0), 30] : [new THREE.Vector3(215, 300, 400), new THREE.Vector3(0, -6, 0), 37];
+    if (!inside && !busy) { pos.copy(home[0]); look.copy(home[1]); fov = home[2]; }
     draw();
   }
-  // Stepping inside: the camera heads for the fitted part, the paper closes over it, and it opens again in the room. Only when asked.
-  const tex = makeTextures(THREE, "#B4612C", renderer.capabilities.getMaxAnisotropy()), rooms = {}, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const wash = stage.querySelector(".wash"), where = document.querySelector(".where"), pos = new THREE.Vector3(), look = new THREE.Vector3(), from = new THREE.Vector3(), to = new THREE.Vector3(), side = new THREE.Vector3(), p = new THREE.Vector3();
-  let home, inside = null, fov = 30, move = null, mx = 0, my = 0;
   function draw() {
-    const w = stage.clientWidth, h = stage.clientHeight;
-    cam.fov = fov * (inside && w / h < 1 ? 1.25 : 1); cam.position.copy(pos); cam.lookAt(look); cam.updateProjectionMatrix();
+    cam.fov = fov * (inside && W / H < 1 ? 1.25 : 1); cam.position.copy(pos); cam.lookAt(look); cam.updateProjectionMatrix();
     if (!still) { const reach = pos.distanceTo(look) * 0.012; side.setFromMatrixColumn(cam.matrixWorld, 0); cam.position.addScaledVector(side, mx * reach); cam.position.y -= my * reach * 0.5; cam.lookAt(look); }
     renderer.render(scene, cam);
-    for (const [el, at] of pins) { p.copy(at).project(cam); el.style.transform = `translate(${((p.x * 0.5 + 0.5) * w).toFixed(1)}px, ${((-p.y * 0.5 + 0.5) * h).toFixed(1)}px)`; }
+    const put = (el, at, mid) => { p.copy(at).project(cam); const half = mid ? el.offsetWidth / 2 : 0, x = Math.min(Math.max((p.x * 0.5 + 0.5) * W, half + 4), W - (mid ? half : el.offsetWidth) - 4); // keep every label inside the view
+      el.style.transform = `translate(${x.toFixed(1)}px, ${((-p.y * 0.5 + 0.5) * H).toFixed(1)}px)`; el.style.visibility = p.z < 1 ? "" : "hidden"; };
+    if (!inside) for (const k of order) put(caps[k], sites[k].foot, true);
   }
-  function show(kind) { // swap what is on stage, behind the paper
+  function heat(k) { // the building under the pointer shows which part is fitted
+    if (hot === k) return; hot = k;
+    for (const q of order) { lits[q].color.set(q === k ? 0xffd9a8 : 0xfff1dc); caps[q].classList.toggle("hot", q === k); }
+    stage.classList.toggle("can", !!k && !inside); if (!busy) draw();
+  }
+  function show(kind) { // swap what is on stage; always done behind the paper
     Object.values(rooms).forEach((r) => (r.group.visible = false));
-    inside = kind; stage.classList.toggle("inside", !!kind); sun.visible = !kind; hemi.intensity = kind ? 1.75 : 1.5; scene.fog.near = kind ? 4000 : 500; scene.fog.far = kind ? 9000 : 1500;
-    document.querySelectorAll(".kinds > div").forEach((d) => d.toggleAttribute("aria-current", d.querySelector("button").dataset.kind === kind));
+    inside = kind; stage.classList.toggle("inside", !!kind); stage.classList.remove("can"); sun.visible = !kind; hemi.intensity = kind ? 1.75 : 1.5; scene.fog.near = kind ? 4000 : 500; scene.fog.far = kind ? 9000 : 1500;
+    document.querySelectorAll(".bar [data-kind]").forEach((b) => b.toggleAttribute("aria-current", b.dataset.kind === kind));
+    outBtn.hidden = !kind; about.textContent = kind ? `${KINDS[kind].about} The cabinets and the copper busway over them are the same in every building.` : INTRO;
+    history.replaceState(null, "", kind ? `?inside=${kind}` : location.pathname);
     if (kind) {
-      const r = (rooms[kind] ||= (() => { const r = buildRoom(THREE, kind, "#B4612C", tex); r.group.position.set(0, -900, 0); scene.add(r.group); return r; })());
-      r.group.visible = true; pos.set(r.eye[0], r.eye[1] - 900, r.eye[2]); look.set(r.look[0], r.look[1] - 900, r.look[2]); fov = r.fov;
-      where.querySelector("b").textContent = KINDS[kind].name; where.querySelector("span span").textContent = KINDS[kind].where;
-    } else { pos.copy(home[0]); look.copy(home[1]); fov = home[2]; }
-    draw();
+      const r = (rooms[kind] ||= (() => { const r = buildRoom(THREE, kind, ACCENT, tex); r.group.position.set(0, -900, 0); scene.add(r.group); return r; })());
+      r.group.visible = true; look.set(r.look[0], r.look[1] - 900, r.look[2]); fov = r.fov;
+      key.innerHTML = r.notes.map(([, , , text, ours]) => `<li class="${ours ? "c" : ""}"><b>${ours ? "Perimeter" : "Already here"}:</b> ${text[0].toLowerCase() + text.slice(1)}</li>`).join("");
+      return new THREE.Vector3(r.eye[0], r.eye[1] - 900, r.eye[2]);
+    }
+    look.copy(home[1]); fov = home[2]; return home[0].clone();
   }
-  function go(kind) {
-    if (move || kind === inside) return;
-    const target = kind ? pins[order.indexOf(kind)][1] : null;
-    // From one room to another there is nothing to fly through, so the paper closes and opens on the next room. The glide is only for going in from outside.
-    if (still || !target || inside) { move = { cut: true }; wash.classList.add("on"); setTimeout(() => { show(kind); wash.classList.remove("on"); move = null; }, 200); return; }
-    from.copy(pos); to.copy(target); move = { t0: performance.now(), kind };
-    requestAnimationFrame(step);
+  const glide = (ms, each) => new Promise((done) => { // one reader-started move
+    if (still) { each(1); draw(); return done(); }
+    const t0 = performance.now(), tick = (now) => { const t = Math.min((now - t0) / ms, 1); each(t * t * (3 - 2 * t), t); draw(); t < 1 ? requestAnimationFrame(tick) : done(); };
+    requestAnimationFrame(tick);
+  });
+  const paper = (on) => new Promise((done) => { wash.classList.toggle("on", on); setTimeout(done, still ? 0 : 175); });
+  async function go(kind) {
+    if (busy || kind === inside) return; busy = true; heat(null);
+    const from = pos.clone(), was = inside;
+    if (kind && !was) { // in from outside: head for the fitted part, and let the paper close as it fills the view
+      const to = sites[kind].pin, l0 = look.clone();
+      await glide(640, (e, t) => { pos.lerpVectors(from, to, e * 0.74); look.lerpVectors(l0, to, e); if (t > 0.6) wash.classList.add("on"); });
+      await paper(true);
+    } else await paper(true); // room to room, or out: nothing to travel through, so the paper simply closes
+    const eye = show(kind);
+    if (kind) { // arrive a step back from where you will stand, and walk the last step in
+      const back = eye.clone().sub(look).setY(0).normalize().multiplyScalar(1.5).add(eye);
+      pos.copy(back); draw(); wash.classList.remove("on");
+      await glide(520, (e) => pos.lerpVectors(back, eye, e));
+    } else { // out: open close to the building you left, and pull back to see all four
+      const near = was ? eye.clone().lerp(sites[was].pin, 0.62) : eye, l1 = was ? home[1].clone().lerp(sites[was].pin, 0.7) : home[1];
+      pos.copy(near); look.copy(l1); draw(); wash.classList.remove("on");
+      await glide(700, (e) => { pos.lerpVectors(near, eye, e); look.lerpVectors(l1, home[1], e); });
+    }
+    busy = false; draw();
   }
-  function step(now) {
-    const t = Math.min((now - move.t0) / 620, 1), e = t * t * (3 - 2 * t);
-    pos.lerpVectors(from, to, e * 0.72); look.lerpVectors(home[1], to, e); draw();
-    if (t > 0.62) wash.classList.add("on");
-    if (t < 1) return requestAnimationFrame(step);
-    const kind = move.kind; move = null; setTimeout(() => { show(kind); wash.classList.remove("on"); }, 120);
-  }
-  document.querySelectorAll(".kinds button").forEach((b) => b.addEventListener("click", () => { stage.scrollIntoView({ block: "nearest" }); go(b.dataset.kind); }));
-  document.querySelector(".where .out").addEventListener("click", () => go(null));
-  stage.addEventListener("pointermove", (e) => { const r = stage.getBoundingClientRect(); mx = ((e.clientX - r.left) / r.width) * 2 - 1; my = ((e.clientY - r.top) / r.height) * 2 - 1; if (!move) draw(); });
+  document.querySelectorAll(".bar [data-kind]").forEach((b) => b.addEventListener("click", () => { stage.scrollIntoView({ block: "nearest" }); go(b.dataset.kind); }));
+  outBtn.addEventListener("click", () => go(null));
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && inside) go(null); });
+  stage.addEventListener("pointermove", (e) => {
+    const r = stage.getBoundingClientRect(); mx = ((e.clientX - r.left) / r.width) * 2 - 1; my = ((e.clientY - r.top) / r.height) * 2 - 1;
+    if (!inside && !busy && e.target === canvas) { ptr.set(mx, -my); ray.setFromCamera(ptr, cam); const hit = ray.intersectObjects(hits, false)[0]; heat(hit ? hit.object.userData.kind : null); }
+    if (!busy) draw();
+  });
+  stage.addEventListener("pointerleave", () => { mx = my = 0; heat(null); if (!busy) draw(); });
+  canvas.addEventListener("click", () => { if (hot && !inside) go(hot); });
   addEventListener("resize", lay); lay();
-  const want = new URLSearchParams(location.search).get("inside"); if (KINDS[want]) show(want);
+  const want = new URLSearchParams(location.search).get("inside");
+  if (KINDS[want]) { pos.copy(show(want)); draw(); }
 }
 </script>
 </body>

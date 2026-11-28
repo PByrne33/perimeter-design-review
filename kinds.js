@@ -8,10 +8,10 @@
 // m holds the materials: paper (outside walls), plain (unpatterned), low (darker paper), lit (the fitted floor), line (copper), ink (edge colour).
 
 export const KINDS = {
-  office: { name: "Office tower", where: "a disused IT floor" },
-  hotel: { name: "Hotel", where: "back-of-house plant space" },
-  logistics: { name: "Logistics warehouse", where: "a mechanical room" },
-  medical: { name: "Medical campus", where: "a parking deck" },
+  office: { name: "Office tower", where: "a disused IT floor", about: "A floor of server rooms the tenants no longer use. It already has power and cooling." },
+  hotel: { name: "Hotel", where: "back-of-house plant space", about: "Plant space at the service end, beside the equipment that heats and cools the rooms." },
+  logistics: { name: "Logistics warehouse", where: "a mechanical room", about: "A mechanical room at the end of the shed, with the floor loading and height that racks need." },
+  medical: { name: "Medical campus", where: "a parking deck", about: "One deck of the parking structure, built to carry weight and easy to reach." },
 };
 
 export function buildSite(THREE, scene, kind, x, z, m) {
@@ -118,10 +118,14 @@ export function makeTextures(THREE, accent, aniso = 8) {
 }
 
 const ROOMS = { // width, height, depth of each space, and what its floor is
-  office: { size: [30, 4.6, 24], rows: [-9, -2.7, 2.7, 9], eye: [0, 1.9, 9.2], look: [0, 1.75, -12], fov: 58 },
-  hotel: { size: [22, 6.4, 28], rows: [3.4, 8.2], eye: [-0.2, 2.3, 12.2], look: [0.4, 2.2, -14], fov: 62 },
-  logistics: { size: [15, 9.6, 30], rows: [-3.3, 3.3], eye: [0, 2.2, 12.4], look: [0, 3.6, -15], fov: 62 },
-  medical: { size: [28, 3.5, 34], rows: [2.6, 8], eye: [-6.4, 1.75, 15.6], look: [0.6, 1.45, -17], fov: 62 },
+  office: { size: [30, 4.6, 24], rows: [-9, -2.7, 2.7, 9], eye: [0, 1.9, 9.2], look: [0, 1.75, -12], fov: 58,
+    notes: [[0.7, 0.05, 4.2, "Raised floor, power, cooling", false], [2.1, 2.55, 1.5, "Racks and busway", true]] },
+  hotel: { size: [22, 6.4, 28], rows: [3.4, 8.2], eye: [-0.2, 2.3, 12.2], look: [0.4, 2.2, -14], fov: 62,
+    notes: [[-5.6, 3.2, 3.5, "The hotel's hot water plant", false], [2.8, 2.55, 4, "Racks and busway", true]] },
+  logistics: { size: [15, 9.6, 30], rows: [-3.3, 3.3], eye: [0, 2.2, 12.4], look: [0, 3.6, -15], fov: 62,
+    notes: [[-2.6, 7.3, -3, "The shed's roof and shutter", false], [2.7, 2.55, 3, "Racks and busway", true]] },
+  medical: { size: [28, 3.5, 34], rows: [2.6, 8], eye: [-6.4, 1.75, 15.6], look: [0.6, 1.45, -17], fov: 62,
+    notes: [[-1.4, 2.5, 4, "The deck's columns and bays", false], [2, 2.55, 6, "Racks and busway", true]] },
 };
 
 // buildRoom(THREE, kind, accent, tex) returns { group, eye, look, fov }. The group is self-lit; show one at a time.
@@ -189,5 +193,5 @@ export function buildRoom(THREE, kind, accent, tex) {
     for (let z = -D / 2 + 1; z <= D / 2 - 1.5; z += 2.4) for (const x of [x0, x1]) box(0.07, 2.9, 0.07, x, 1.45, z, steel);
     for (const x of [x0, x1]) for (const yy of [0.12, 1.5, 2.9]) box(0.05, 0.05, D - 2.5, x, yy, -0.25, steel);
   }
-  return { group: g, eye: R.eye, look: R.look, fov: R.fov };
+  return { group: g, eye: R.eye, look: R.look, fov: R.fov, notes: R.notes };
 }
