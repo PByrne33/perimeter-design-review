@@ -814,6 +814,10 @@ if (renderer) {
       const l = g - c, o = c === chapters.length - 1 ? clamp((l + 0.5) / 0.3) : clamp((l + 0.42) / 0.3) * clamp((0.7 - l) / 0.28);
       if (!chapters[c].classList.contains("wide")) list.forEach((e) => { e.style.opacity = o.toFixed(2); e.style.translate = `0 ${((1 - o) * (l < 0 ? 26 : -18)).toFixed(1)}px`; });
       need = Math.max(need, (covers[c] || 0) * Math.pow(o, 0.35)); // the paper outlasts the words, so they never fade over the open scene
+      if (c === chapters.length - 1 && W <= 1023 && o > 0.02) { // the closing words are not pinned: as the footer comes up they ride up the screen, and the paper has to rise with them
+        const e = list.find((x) => x.offsetParent), top = e ? e.getBoundingClientRect().top : H;
+        if (top < H) need = Math.max(need, clamp((H - top + 80) / H) * Math.pow(o, 0.35));
+      }
     });
     if (W <= 1023) { root.style.setProperty("--v1", `${(need * 100).toFixed(1)}%`); root.style.setProperty("--v2", `${(need * 100 + 22).toFixed(1)}%`); }
     root.style.setProperty("--wash", ((W > 1023 ? clamp((g - 5.22) / 0.16) : clamp((g - 4.25) / 0.6)) * clamp((6 - g) / 0.22) * 0.9).toFixed(3)); // beside the sum the model stays clear; it is washed only when the three points pass over it
@@ -858,7 +862,7 @@ if (renderer) {
     hum(g);
   });
   addEventListener("resize", () => { size(); where(); });
-  addEventListener("scroll", where, { passive: true });
+  addEventListener("scroll", () => { where(); if (W <= 1023 && goal >= KEYS.length - 1.6) dirty = true; }, { passive: true }); // near the end the camera has stopped but the words are still moving, so keep the paper in step
   document.querySelectorAll('input[name="for"]').forEach((r) => r.addEventListener("change", () => { KEYS = PATHS[owners.checked ? "owners" : "buyers"]; dirty = true; measure(); }));
   size(); where(); frame();
 }
