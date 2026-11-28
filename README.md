@@ -30,6 +30,13 @@ node check.mjs
 
 To view it locally, serve the folder with any static server and open `index.html`.
 
+## Making a change
+
+1. Words and layout: edit `src/first-screen.html`. Do not edit `first-screen.html` directly; it is generated.
+2. A figure: edit `facts.json`. Each fact needs a unit, a condition and a source, and is used in the page as `{{f:key}}`.
+3. The model: the scene is the module script at the bottom of `src/first-screen.html`. `KEYS` holds one camera position per chapter.
+4. Run `node build.mjs`, then `node check.mjs`.
+
 ## The three rules
 
 1. Never a number without its unit, its condition and its source.

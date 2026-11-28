@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Perimeter Compute: run inference in the same city as your users</title>
+<title>Perimeter Compute: GPUs in weeks, in the same city as your users</title>
 <meta name="description" content="Design exercise: a first screen for AI teams buying compute from Perimeter Compute.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -119,6 +119,9 @@ input[type="range"]::-moz-range-thumb { width: 5px; height: 19px; background: va
 .rated .v .dim { font-size: 1em; }
 .rated p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
 .close { padding: 4vh var(--gutter) 9vh; }
+.keep { padding: 8vh var(--gutter) 0; }
+.keep h2 { margin-bottom: 0; }
+.keep + .rated { padding-top: 28px; }
 .next { border-top: 1px solid var(--rule); padding: 30px var(--gutter) 44px; color: var(--ink-2); font-size: 14.5px; display: flex; flex-wrap: wrap; gap: 10px 48px; }
 .next p { margin: 0; max-width: 56ch; }
 
@@ -176,9 +179,9 @@ input[type="range"]::-moz-range-thumb { width: 5px; height: 19px; background: va
   <div class="hold">
     <div class="say" data-for="buyers">
       <p class="eyebrow">For AI teams buying compute</p>
-      <h1>Run inference in the same city as your users.</h1>
-      <p class="lede">An agent task is hundreds of round trips between your users, your tools and your GPUs. Perimeter puts data-center-grade GPUs inside buildings that already have the power, so each trip crosses town instead of the country.</p>
-      <div class="acts"><a class="btn" href="#next">Request GPUs</a><a class="more" href="#room">See the distance</a></div>
+      <h1>GPUs in weeks, in the same city as your users.</h1>
+      <p class="lede">A new data center waits years for power. Perimeter fits data-center-grade GPUs into rooms that already have it, inside buildings in your city, and runs them for you.</p>
+      <div class="acts"><a class="btn" href="#next">Request GPUs</a><a class="more" href="#room">See where they are</a></div>
     </div>
     <div class="say" data-for="owners">
       <p class="eyebrow">For building owners</p>
@@ -193,9 +196,9 @@ input[type="range"]::-moz-range-thumb { width: 5px; height: 19px; background: va
 <section class="ch" data-ch id="room">
   <div class="hold">
     <div class="say" data-for="buyers">
-      <p class="eyebrow">The room</p>
-      <h2>One floor of a building that was already powered.</h2>
-      <p class="lede">This is an Inference Hub. The power, the cooling and the shell were here before the GPUs were, which is why a site goes from handshake to deployed in {{f:deploy_weeks}}.</p>
+      <p class="eyebrow">Online fast</p>
+      <h2>The power was already here.</h2>
+      <p class="lede">This is an Inference Hub: one floor of an existing building. The power, the cooling and the shell were in place before the GPUs arrived, so a site goes from handshake to deployed in {{f:deploy_weeks}}, not years.</p>
     </div>
     <div class="say" data-for="owners">
       <p class="eyebrow">The room</p>
@@ -208,7 +211,7 @@ input[type="range"]::-moz-range-thumb { width: 5px; height: 19px; background: va
 <section class="ch" data-ch>
   <div class="hold">
     <div class="say" data-for="buyers">
-      <p class="eyebrow">The city</p>
+      <p class="eyebrow">Close by</p>
       <h2>Your users are across town.</h2>
       <p class="lede">A round trip from them to these GPUs takes {{f:rtt_near}}. That is the whole distance: a few streets.</p>
     </div>
@@ -223,7 +226,7 @@ input[type="range"]::-moz-range-thumb { width: 5px; height: 19px; background: va
 <section class="ch" data-ch>
   <div class="hold">
     <div class="say" data-for="buyers">
-      <p class="eyebrow">The country</p>
+      <p class="eyebrow">The alternative</p>
       <h2>The usual alternative is {{f:dist_far}} away.</h2>
       <p class="lede">Same hardware, {{f:rtt_far}} for every round trip. From far enough back to see both, your city is a few blocks at the edge of the frame.</p>
     </div>
@@ -238,7 +241,7 @@ input[type="range"]::-moz-range-thumb { width: 5px; height: 19px; background: va
 <section class="ch wide" data-ch id="measure">
   <div data-for="buyers">
     <div class="say">
-      <p class="eyebrow">The task</p>
+      <p class="eyebrow">What it costs you</p>
       <h2>Now multiply by every call your agent makes.</h2>
     </div>
     <div class="gauge" aria-labelledby="g-b">
@@ -270,10 +273,14 @@ input[type="range"]::-moz-range-thumb { width: 5px; height: 19px; background: va
   </div>
 </section>
 
-<section class="rated" data-for="buyers" aria-label="Stated figures">
-  <div><span class="v">{{f:rtt_near}}</span><p>Network round trip to GPUs across town, against {{f:rtt_far}} to GPUs {{f:dist_far}} away.</p></div>
-  <div><span class="v">{{f:deploy_weeks}}</span><p>From handshake to a deployed site, because the building and its power are already there.</p></div>
-  <div><span class="v">Perimeter Relay</span><p>The router and load balancer that spreads inference across sites in more than one region.</p></div>
+<div class="keep" data-for="buyers">
+  <p class="eyebrow">Kept running</p>
+  <h2>Then we keep them running.</h2>
+</div>
+<section class="rated" data-for="buyers" aria-label="How the GPUs are kept running">
+  <div><span class="v">Run by Perimeter</span><p>Every GPU is set up, watched and repaired by Perimeter. Your team never visits the building or thinks about it.</p></div>
+  <div><span class="v">Perimeter Relay</span><p>The router and load balancer that spreads your inference across sites in more than one region.</p></div>
+  <div><span class="v">Built by operators</span><p>The team ran GPU infrastructure at Lambda and HPE, and engineered commercial buildings at Tishman Speyer and Trane.</p></div>
 </section>
 <section class="rated" data-for="owners" aria-label="Stated figures">
   <div><span class="v">{{f:site_mw}}</span><p>Capacity per building. Rack kits go into existing mechanical space, not leasable floors.</p></div>
