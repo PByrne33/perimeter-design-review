@@ -712,6 +712,7 @@ if (renderer) {
     pos.lerpVectors(KEYS[i][0], KEYS[i + 1][0], t); pos.y = KEYS[i][0].y + (KEYS[i + 1][0].y - KEYS[i][0].y) * up;
     look.lerpVectors(KEYS[i][1], KEYS[i + 1][1], t);
     cam.fov = (KEYS[i][2] + (KEYS[i + 1][2] - KEYS[i][2]) * t) * (W > 760 ? 1 : 1.32); cam.updateProjectionMatrix();
+    if (W <= 760) pos.sub(look).multiplyScalar(1 + smooth(clamp(g - 1.2)) * (1 - 0.75 * smooth(clamp(g - 3.3))) * clamp((5.8 - g) / 0.4) * 0.85).add(look); // a tall screen sees less to each side, so step back over the city and the network
     cam.position.copy(pos); cam.lookAt(look);
     if (hover) { // the view leans a little toward the pointer, as it would if you moved your head
       const reach = pos.distanceTo(look) * 0.014;
