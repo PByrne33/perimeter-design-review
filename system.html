@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perimeter Compute: the system</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="index.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 3.5h13v13h-13z" fill="none" stroke="#0D1822" stroke-width="1.6"/><path d="M3.5 14h13" stroke="#B4612C" stroke-width="2.4"/></svg>
+    Perimeter Compute <span style="font-weight:400;color:var(--ink-2)">· design review</span>
+  </a>
+  <nav aria-label="Review">
+    <a href="index.html">Start</a>
+    <a href="first-screen.html">First screen</a>
+    <a href="system.html" aria-current="page">System</a>
+    <a href="research.html">Research</a>
+  </nav>
+</header>
+
+<section class="lead">
+  <p class="eyebrow">The system</p>
+  <h1>Steady means you can check it.</h1>
+  <p>A new company is asking an AI team to run production inference inside an office building. The brand has one job: make that feel like ordinary, well-run infrastructure. So it shows the real place, states each figure with its source, and moves only when you do.</p>
+</section>
+<main class="doc">
+  <section class="part"><h2>Type</h2><div>
+    <p class="spec">Compute, closer.</p>
+    <p><strong>Host Grotesk</strong> for everything a person reads. It is plain and even, with enough warmth to sit on paper, and it is not one of the faces every new AI product ships with.</p>
+    <p class="spec m">3 ms · 2,400 mi · 1 to 20 MW</p>
+    <p><strong>Martian Mono</strong>, slightly condensed, for every measured value and every label on the model. It reads like the rating plate on a piece of equipment. If a figure is set in it, the figure has a source.</p>
+  </div></section>
+  <section class="part"><h2>Colour</h2><div>
+    <div class="swatches">
+      <div class="sw"><i style="background:#F1EFE8"></i><b>Paper</b><span class="mono">#F1EFE8</span></div>
+      <div class="sw"><i style="background:#0D1822"></i><b>Ink</b><span class="mono">#0D1822</span></div>
+      <div class="sw"><i style="background:#B4612C"></i><b>Copper</b><span class="mono">#B4612C</span></div>
+    </div>
+    <p><strong>Paper</strong> is the ground. Most GPU clouds are a dark screen with a glow. Paper reads as a document and as an architect's model, and both of your readers already trust those.</p>
+    <p><strong>Ink</strong> is your existing navy, deepened, used for text and line.</p>
+    <p><strong>Copper</strong> is the only accent, and it only ever marks where Perimeter is: the fitted floor, the line across town. It is the colour of a busbar, because the power is the point.</p>
+  </div></section>
+  <section class="part"><h2>Motion</h2><div>
+    <p class="big">The camera moves when you scroll, and only then.</p>
+    <p>The whole first screen is one move: back out of the room, up past the building, across the city, out to the country. The reader drives it, so it can be stopped, reversed and reread.</p>
+    <p>One thing runs on a clock. When the reader reaches the comparison, both lines are drawn at the same speed, so the remote line takes about 23 times as long to finish. One second on screen stands for thirty on the wire.</p>
+    <p>Everything else is a 160 ms linear change of state. Nothing loops, nothing plays by itself, and with reduced motion on, the camera jumps between views with no easing.</p>
+  </div></section>
+  <section class="part"><h2>Three things this brand never does</h2><div>
+    <p>Your job posts say that anything that matters is a check that fails, and that a rule nobody can explain gets deleted. So each rule has a reason and a check.</p>
+    <h3>Never a number without its unit, its condition and its source.</h3>
+    <p>Every figure is defined once in <code>facts.json</code> and written into the page from there. A numeral typed straight into the page fails the build. <strong>Why:</strong> a buyer who catches one loose figure stops believing the rest.</p>
+    <h3>Never motion the reader did not start, or that is not showing distance or time.</h3>
+    <p>The check allows scroll-driven camera movement, one timed animation and one transition token, all linear. <strong>Why:</strong> on a page asking for trust, movement with no meaning reads as salesmanship.</p>
+    <h3>Never hide the building.</h3>
+    <p>No globe, no cloud icon, no region code. Both readers see the same building with the floor named. <strong>Why:</strong> a real floor near the user is the product, and it is the one thing a remote region cannot show.</p>
+    <pre>$ node check.mjs
+PASS  10 facts, 3 rules, 0 failures</pre>
+  </div></section>
+  <section class="part"><h2>For a building owner</h2><div>
+    <p class="big">The voice stays and the units change.</p>
+    <p>Milliseconds and round trips become megawatts, GPUs and a reply time, and the line that showed a buyer their latency shows an owner where the revenue comes from. The model, type and colour are identical, because both readers are being asked the same thing: to trust that this is quiet, metered, professionally run equipment.</p>
+    <p><a href="first-screen.html#owners">See those two sentences built →</a></p>
+  </div></section>
+  <section class="part"><h2>What I cut</h2><div>
+    <ul>
+      <li><strong>A request form on the first screen.</strong> The screen has to earn the form first.</li>
+      <li><strong>The compute dial from your benchmark.</strong> It belongs on the Performance page, which the screen links to.</li>
+      <li><strong>A dark version.</strong> Choosing paper is the direction. Offering both would avoid the decision.</li>
+      <li><strong>Revenue figures for owners.</strong> You have not published any, so the screen has none.</li>
+      <li><strong>A photograph.</strong> I do not have one of a real Perimeter site, and a stock data hall would break the third rule.</li>
+      <li><strong>The flat drawing.</strong> <a href="studies/drawn-to-scale.html">The first study</a> made the argument but kept the reader outside it.</li>
+    </ul>
+  </div></section>
+  <section class="part"><h2>What it still needs from you</h2><div>
+    <p>Three figures would finish the screen, if they exist: the metros that are live or dated, the GPU models, and what happens to traffic when a site goes down. Those are the next three questions a careful buyer asks.</p>
+  </div></section>
+  <section class="part" id="made"><h2>How it was made</h2><div>
+    <ul>
+      <li>Plain HTML and CSS, with three.js for the model. No framework and no build step beyond <code>node build.mjs</code>, which writes the page from <code>facts.json</code>.</li>
+      <li>The audience switch works without script. Without WebGL the page falls back to the words on paper.</li>
+      <li>Checked at desktop and phone widths.</li>
+    </ul>
+    <p class="todo">[Pierre to fill before sending: hours spent, and links to the Claude Code and Codex transcripts.]</p>
+  </div></section>
+</main>
+
+<footer class="foot"><p>A design exercise by Pierre Byrne for Perimeter Compute, November 2026. Not Perimeter's site. Every figure is Perimeter's own, with its source listed under Research.</p></footer>
+</body>
+</html>

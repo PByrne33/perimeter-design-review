@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perimeter Compute: run inference in the same city as your users</title>
+<meta name="description" content="Design exercise: a first screen for AI teams buying compute from Perimeter Compute.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@90..110,400..650&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Tokens. The direction lives here; DIRECTION.md explains each one. */
+:root {
+  --paper: #F1EFE8;         /* drafting vellum */
+  --ink: #0D1822;           /* Perimeter's existing navy, used as ink */
+  --ink-2: #47525E;         /* secondary text */
+  --rule: rgba(13, 24, 34, .22);
+  --rule-soft: rgba(13, 24, 34, .1);
+  --copper: #B4612C;        /* the one accent: where Perimeter is */
+  --copper-ink: #8A4517;    /* copper at text contrast */
+  --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --t-state: 160ms;         /* a change of state. Everything else that moves is drawn in scaled time by script. */
+  --gutter: clamp(20px, 4.4vw, 72px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 17px/1.5 var(--sans); font-stretch: 100%;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  min-height: 100svh; display: flex; flex-direction: column;
+}
+body::before { /* paper grain */
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: .5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .09 0 0 0 0 .13 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--copper-ink); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mono { font-family: var(--mono); font-size: 12.5px; letter-spacing: .01em; }
+.dim { font-family: var(--mono); font-size: .92em; font-weight: 500; white-space: nowrap; }
+
+/* Audience: one page, two readers. Works without script. */
+body:not(:has(#for-owners:checked)) [data-for="owners"],
+body:has(#for-owners:checked) [data-for="buyers"] { display: none; }
+
+/* Header */
+.top { display: flex; align-items: center; gap: 28px; padding: 22px var(--gutter); border-bottom: 1px solid var(--rule); }
+.mark { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -.005em; text-decoration: none; margin-right: auto; }
+.mark svg { width: 20px; height: 20px; }
+.aud { border: 0; padding: 0; margin: 0; display: flex; gap: 22px; }
+.aud label { position: relative; cursor: pointer; font-size: 15px; color: var(--ink-2); padding: 6px 0; }
+.aud input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.aud label:has(input:checked) { color: var(--ink); box-shadow: 0 1.5px 0 var(--ink); }
+.aud label:has(input:focus-visible) { outline: 2px solid var(--copper-ink); outline-offset: 4px; }
+.top .go { font-size: 15px; font-weight: 500; text-underline-offset: 4px; }
+
+/* Hero */
+main { flex: 1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 88px); padding: clamp(28px, 5.2vh, 60px) var(--gutter) clamp(24px, 4vh, 44px); align-items: start; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: var(--copper-ink); margin: 6px 0 22px; }
+h1 { font-weight: 560; font-stretch: 96%; font-size: clamp(2.5rem, 4.5vw, 4.4rem); line-height: 1.02; letter-spacing: -.028em; margin: 0 0 26px; text-wrap: balance; }
+.lede { font-size: clamp(17px, 1.3vw, 19.5px); line-height: 1.5; color: var(--ink-2); max-width: 31em; margin: 0 0 34px; text-wrap: pretty; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+.btn { display: inline-block; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 500; font-size: 16px; padding: 14px 22px; border-radius: 2px; transition: background-color var(--t-state) linear; }
+.btn:hover { background: #1B2B3A; }
+.more { font-size: 16px; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.more:hover, .top .go:hover { text-decoration-thickness: 2px; }
+
+/* Drawing */
+.sheet { min-width: 0; }
+.elev { display: block; width: 100%; height: auto; overflow: visible; }
+.elev .ln { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+.elev .bld { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
+.elev .hair { fill: none; stroke: var(--ink); stroke-width: .7; stroke-dasharray: 2 3; opacity: .65; }
+.elev .cu { fill: none; stroke: var(--copper); stroke-width: 1.5; }
+.elev text { font-family: var(--mono); font-size: 12.5px; fill: var(--ink); }
+.elev text.c { fill: var(--copper-ink); font-weight: 500; }
+.key { display: none; list-style: none; margin: 10px 0 0; padding: 0; font-family: var(--mono); font-size: 12.5px; line-height: 1.5; }
+.key li { padding-left: 26px; position: relative; margin-top: 5px; }
+.key li::before { content: ""; position: absolute; left: 0; top: .72em; width: 16px; border-top: 1.5px solid var(--ink); }
+.key li.c { color: var(--copper-ink); } .key li.c::before { border-color: var(--copper); }
+
+/* Gauge: the same component for both readers; only the units change. */
+.gauge { margin-top: clamp(14px, 2.4vh, 26px); border-top: 1px solid var(--rule); padding-top: 16px; }
+.gauge-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-bottom: 14px; }
+.gauge h2 { font: 500 17px/1.3 var(--sans); margin: 0; }
+.ctl { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); }
+.ctl output { color: var(--ink); font-weight: 500; min-width: 4.6em; text-align: right; }
+html:not(.js) .ctl input { display: none; }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: clamp(110px, 12vw, 170px); height: 24px; background: transparent; margin: 0; cursor: ew-resize; }
+input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: var(--ink); }
+input[type="range"]::-moz-range-track { height: 1px; background: var(--ink); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 5px; height: 19px; margin-top: -9px; background: var(--copper); border: 0; border-radius: 0; }
+input[type="range"]::-moz-range-thumb { width: 5px; height: 19px; background: var(--copper); border: 0; border-radius: 0; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: baseline; padding: 7px 0 3px; }
+.row .what { font-size: 15px; }
+.row .eq { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
+.row .eq var { font-style: normal; }
+.row .eq b { color: var(--ink); font-weight: 500; font-size: 15px; }
+.row.near .eq b, .row.near .what { color: var(--copper-ink); }
+.track { grid-column: 1 / -1; height: 16px; display: flex; align-items: center; }
+.bar { position: relative; height: 2px; width: calc(var(--w, 0) * 100%); background: var(--ink); transition: width var(--t-state) linear; }
+.near .bar { background: var(--copper); }
+.bar::before, .bar::after { content: ""; position: absolute; top: -6px; width: 1.5px; height: 14px; background: inherit; transform: rotate(40deg); }
+.bar::before { left: -1px; } .bar::after { right: -1px; }
+.axis { display: flex; justify-content: space-between; border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 5px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-2);
+  background: repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px calc(100% / 7)) top left / calc(100% + 1px) 5px no-repeat; }
+.note { font-size: 13.5px; line-height: 1.45; color: var(--ink-2); margin: 10px 0 0; max-width: 62ch; }
+
+/* Rated facts */
+.rated { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 64px); padding: 0 var(--gutter) 30px; }
+.rated > div { border-top: 1px solid var(--ink); padding-top: 12px; }
+.rated .v { font-family: var(--mono); font-weight: 500; font-size: clamp(17px, 1.5vw, 21px); letter-spacing: -.01em; display: block; margin-bottom: 4px; }
+.rated .v .dim { font-size: 1em; }
+.rated p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); max-width: 34ch; }
+
+/* Past the first screen */
+.next { border-top: 1px solid var(--rule); padding: 36px var(--gutter) 48px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 88px); color: var(--ink-2); font-size: 15px; }
+.next h2 { font: 500 17px/1.3 var(--sans); color: var(--ink); margin: 0 0 8px; }
+.next p { margin: 0 0 10px; max-width: 56ch; }
+.next ol { margin: 0; padding-left: 1.2em; font-family: var(--mono); font-size: 12.5px; line-height: 1.7; }
+
+@media (max-width: 960px) {
+  main, .next { grid-template-columns: minmax(0, 1fr); }
+  .rated { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .rated p { max-width: none; }
+}
+@media (max-width: 640px) {
+  .top { flex-wrap: wrap; gap: 10px 20px; padding-block: 16px; }
+  .top .go { display: none; }
+  .aud { width: 100%; order: 3; }
+  .elev .lbl { display: none; }
+  .key { display: block; }
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .gauge-h { flex-direction: column; align-items: stretch; }
+  .ctl input { flex: 1; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .bar, .btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="mark" href="#top" aria-label="Perimeter Compute">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 3.5h13v13h-13z" fill="none" stroke="#0D1822" stroke-width="1.6"/><path d="M3.5 12.5h13" stroke="#B4612C" stroke-width="2.4"/></svg>
+    Perimeter Compute
+  </a>
+  <fieldset class="aud">
+    <legend class="sr">Show this page for</legend>
+    <label><input type="radio" name="for" id="for-buyers" checked>AI teams</label>
+    <label><input type="radio" name="for" id="for-owners">Building owners</label>
+  </fieldset>
+  <a class="go" href="#next" data-for="buyers">Request GPUs</a>
+  <a class="go" href="#next" data-for="owners">Check your building</a>
+</header>
+
+<main id="top">
+  <div class="say">
+    <div data-for="buyers">
+      <p class="eyebrow">For AI teams buying compute</p>
+      <h1>Run inference in the same city as your users.</h1>
+      <p class="lede">An agent task is hundreds of round trips between your users, your tools and your GPUs. Perimeter runs data-center-grade GPUs on one retrofitted floor of an existing building, so each trip crosses town instead of the country.</p>
+      <div class="acts"><a class="btn" href="#next">Request GPUs</a><a class="more" href="https://perimetercompute.com/performance">How we measure this</a></div>
+    </div>
+    <div data-for="owners">
+      <p class="eyebrow">For building owners</p>
+      <h1>Your building already has the power.</h1>
+      <p class="lede">Most commercial buildings were wired for a peak they no longer reach. Perimeter leases one floor of that spare capacity, installs and runs the GPUs, pays for their electricity on a submeter, and shares the revenue.</p>
+      <div class="acts"><a class="btn" href="#next">Check your building</a><a class="more" href="https://perimetercompute.com/for-building-owners">How the lease works</a></div>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <svg class="elev" viewBox="0 0 760 336" role="img" aria-labelledby="elev-t">
+      <title id="elev-t">A city block drawn in elevation. One building has a floor below street level fitted with GPUs, a short measured line away from the building where the users are.</title>
+      <defs>
+        <pattern id="floors" y="15" width="760" height="17" patternUnits="userSpaceOnUse"><path d="M0 .5H760" stroke="#0D1822" stroke-opacity=".2" stroke-width="1"/></pattern>
+        <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V6" stroke="#B4612C" stroke-width="1.6"/></pattern>
+      </defs>
+      <g>
+        <rect class="bld" x="30" y="150" width="64" height="86"/><rect fill="url(#floors)" x="30" y="150" width="64" height="86"/>
+        <rect class="bld" x="104" y="66" width="96" height="170"/><rect fill="url(#floors)" x="104" y="66" width="96" height="170"/>
+        <rect class="bld" x="212" y="168" width="56" height="68"/><rect fill="url(#floors)" x="212" y="168" width="56" height="68"/>
+        <rect class="bld" x="278" y="108" width="92" height="128"/><rect fill="url(#floors)" x="278" y="108" width="92" height="128"/>
+        <rect class="bld" x="382" y="158" width="60" height="78"/><rect fill="url(#floors)" x="382" y="158" width="60" height="78"/>
+        <rect class="bld" x="452" y="128" width="84" height="108"/><rect fill="url(#floors)" x="452" y="128" width="84" height="108"/>
+        <rect class="bld" x="548" y="88" width="90" height="148"/><rect fill="url(#floors)" x="548" y="88" width="90" height="148"/>
+        <rect class="bld" x="648" y="172" width="62" height="64"/><rect fill="url(#floors)" x="648" y="172" width="62" height="64"/>
+        <path class="ln" d="M8 236H752"/>
+      </g>
+      <!-- The Inference Hub: one floor, below grade -->
+      <rect x="104" y="236" width="96" height="24" fill="url(#hatch)"/><rect class="cu" x="104" y="236" width="96" height="24"/>
+      <path class="hair" d="M112 262V312"/>
+      <text class="lbl c" x="104" y="328" data-for="buyers">Inference Hub: one retrofitted floor</text>
+      <text class="lbl c" x="104" y="328" data-for="owners">One floor of spare space, in an existing mechanical room</text>
+      <!-- Users -->
+      <circle cx="593" cy="160" r="4" fill="#0D1822"/><circle class="ln" cx="593" cy="160" r="9" stroke-width=".8"/>
+      <text class="lbl" x="582" y="80" text-anchor="end" data-for="buyers">Your users</text>
+      <text class="lbl" x="582" y="80" text-anchor="end" data-for="owners">AI teams nearby</text>
+      <!-- Across town -->
+      <path class="hair" d="M152 262V300M593 170V300"/>
+      <path class="cu" d="M152 292H593M147 297l10-10M588 297l10-10"/>
+      <text class="lbl c" x="372" y="283" text-anchor="middle" data-for="buyers" data-fact="rtt_near">across town · 3 ms round trip</text>
+      <text class="lbl c" x="372" y="283" text-anchor="middle" data-for="owners">compute sold to AI teams across town</text>
+      <!-- A remote region: too far to fit on the sheet -->
+      <g data-for="buyers">
+        <path class="hair" d="M593 150V30"/>
+        <path class="ln" d="M593 38H684l5-9 8 18 5-9H748M588 43l10-10M739 32.500l9 5.500-9 5.500"/>
+        <text class="lbl" x="748" y="22" text-anchor="end" data-fact="dist_far rtt_far">2,400 mi to a remote region · 70 ms round trip</text>
+      </g>
+    </svg>
+    <ul class="key" data-for="buyers">
+      <li class="c">Hatched floor: the Inference Hub, one retrofitted floor.</li>
+      <li class="c">Across town: <data class="dim" data-fact="rtt_near" value="3" title="Network round trip to GPUs across town. Source: Perimeter Compute, Performance page.">3 ms</data> round trip.</li>
+      <li>Off the sheet: <data class="dim" data-fact="dist_far" value="2400" title="Distance to the remote GPUs in Perimeter's benchmark. Source: Perimeter Compute, Performance page.">2,400 mi</data> to a remote region, <data class="dim" data-fact="rtt_far" value="70" title="Network round trip to GPUs 2,400 miles away. Source: Perimeter Compute, Performance page.">70 ms</data> round trip.</li>
+    </ul>
+    <ul class="key" data-for="owners">
+      <li class="c">Hatched floor: spare space in an existing mechanical room.</li>
+      <li class="c">The line: compute sold to AI teams across town.</li>
+    </ul>
+
+    <section class="gauge" data-for="buyers" aria-labelledby="g-b">
+      <div class="gauge-h">
+        <h2 id="g-b">Time on the wire for one agent task</h2>
+        <div class="ctl"><label for="calls">Round trips</label><input type="range" id="calls" min="0" max="5" step="1" value="5"><output for="calls" id="calls-out" data-input>1,000</output></div>
+      </div>
+      <div class="row far"><span class="what">GPUs <data class="dim" data-fact="dist_far" value="2400" title="Distance to the remote GPUs in Perimeter's benchmark. Source: Perimeter Compute, Performance page.">2,400 mi</data> away</span><span class="eq" data-computed="rtt_far * round trips">70 ms × <var data-n>1,000</var> = <b data-far>70.0 s</b></span><div class="track"><i class="bar" data-bar="far" style="--w:1"></i></div></div>
+      <div class="row near"><span class="what">GPUs across town, on Perimeter</span><span class="eq" data-computed="rtt_near * round trips">3 ms × <var data-n>1,000</var> = <b data-near>3.0 s</b></span><div class="track"><i class="bar" data-bar="near" style="--w:.042857"></i></div></div>
+      <div class="axis" aria-hidden="true" data-computed="rtt_far * task_calls"><span>0 s</span><span>70 s</span></div>
+      <p class="note">Round trips × round-trip time, nothing else. The model and tool work is the same on both lines, so it is left out. Both lines are drawn at the same speed: the wait you just watched is the difference.</p>
+    </section>
+
+    <section class="gauge" data-for="owners" aria-labelledby="g-o">
+      <div class="gauge-h">
+        <h2 id="g-o">What your spare capacity can run</h2>
+        <div class="ctl"><label for="mw">Spare capacity</label><input type="range" id="mw" min="0" max="5" step="1" value="2"><output for="mw" id="mw-out" data-input>2 MW</output></div>
+      </div>
+      <div class="row far"><span class="what">Spare electrical capacity</span><span class="eq" data-input><b data-mw>2 MW</b></span><div class="track"><i class="bar" data-bar="mw" style="--w:.1"></i></div></div>
+      <div class="row near"><span class="what">GPUs it can power</span><span class="eq" data-computed="spare capacity / half_mw * gpus_half"><b data-gpus>about 960</b></span><div class="track"><i class="bar" data-bar="gpus" style="--w:.1"></i></div></div>
+      <div class="axis" aria-hidden="true" data-computed="site_mw upper bound"><span>0 MW</span><span>20 MW</span></div>
+      <p class="note">At the ratio Perimeter has stated: <data class="dim" data-fact="half_mw" value="0.5" title="Smallest spare capacity Perimeter's CEO described. Source: Latitude Media, interview with David Hall, 3 August 2026.">0.5 MW</data> serves about <data class="dim" data-fact="gpus_half" value="240" title="Current-generation GPUs that half a megawatt can serve. Source: Latitude Media, interview with David Hall, 3 August 2026.">240 GPUs</data>. Perimeter pays for the hardware, the installation and the electricity the GPUs use.</p>
+    </section>
+  </div>
+</main>
+
+<section class="rated" data-for="buyers" aria-label="Stated figures">
+  <div><span class="v"><data class="dim" data-fact="rtt_near" value="3" title="Network round trip to GPUs across town. Source: Perimeter Compute, Performance page.">3 ms</data></span><p>Network round trip to GPUs across town, against <data class="dim" data-fact="rtt_far" value="70" title="Network round trip to GPUs 2,400 miles away. Source: Perimeter Compute, Performance page.">70 ms</data> to GPUs <data class="dim" data-fact="dist_far" value="2400" title="Distance to the remote GPUs in Perimeter's benchmark. Source: Perimeter Compute, Performance page.">2,400 mi</data> away.</p></div>
+  <div><span class="v"><data class="dim" data-fact="deploy_weeks" value="6-12" title="Handshake to deployment for a new site. Source: Perimeter Compute, Performance page.">6 to 12 weeks</data></span><p>From handshake to a deployed site, because the building and its power are already there.</p></div>
+  <div><span class="v">Perimeter Relay</span><p>The router and load balancer that spreads inference across sites in more than one region.</p></div>
+</section>
+<section class="rated" data-for="owners" aria-label="Stated figures">
+  <div><span class="v"><data class="dim" data-fact="site_mw" value="1-20" title="Capacity per building. Source: Perimeter Compute, For Building Owners page.">1 to 20 MW</data></span><p>Capacity per building. Rack kits go into existing mechanical space, not leasable floors.</p></div>
+  <div><span class="v"><data class="dim" data-fact="load_drop" value="30-60" title="Reduction in power use in buildings the CEO walked, after years of efficiency work. Source: Latitude Media, interview with David Hall, 3 August 2026.">30% to 60%</data></span><p>How far efficiency work has cut power use in buildings still wired for their original peak.</p></div>
+  <div><span class="v"><data class="dim" data-fact="owner_reply" value="48" title="Time to a reply with next steps after an owner describes a building. Source: Perimeter Compute, For Building Owners page.">48 hours</data></span><p>To a reply with next steps, once you describe your building's power, cooling and space.</p></div>
+</section>
+
+<section class="next" id="next">
+  <div>
+    <h2>Past the first screen</h2>
+    <p>This is a design exercise, so the request flow is not built. The next screen would ask three things and nothing else: the workload, the metro and the date.</p>
+    <p data-meta>Pierre Byrne for Perimeter Compute, November 2026. Not Perimeter's site.</p>
+  </div>
+  <div>
+    <h2>Where the figures come from</h2>
+    <p>Every figure above is defined once, with its condition and source, and written into the page from that file. Hover or focus a figure to read them.</p>
+    <ol data-meta>
+        <li><a href="https://perimetercompute.com/performance">Perimeter Compute, Performance page</a>, read 2026-11-27</li>
+        <li><a href="https://perimetercompute.com/for-building-owners">Perimeter Compute, For Building Owners page</a>, read 2026-11-27</li>
+        <li><a href="https://www.latitudemedia.com/news/perimeter-compute-turn-spare-office-power-into-edge-ai-data-centers/">Latitude Media, interview with David Hall, 3 August 2026</a>, read 2026-11-27</li>
+    </ol>
+  </div>
+</section>
+
+<script>
+(() => {
+  document.documentElement.classList.add("js");
+  const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+  const nf = new Intl.NumberFormat("en-US");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const NEAR = 3, FAR = 70, HALF_MW = 0.5, GPUS_HALF = 240;
+  const CALLS = [10, 50, 100, 250, 500, 1000], MW = [0.5, 1, 2, 5, 10, 20];
+  const MAX_MS = FAR * CALLS.at(-1), SCALE = 30; // one second on screen stands for thirty on the wire
+  const time = (ms) => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
+  const bar = (k) => $(`[data-bar="${k}"]`);
+
+  const calls = $("#calls"), mw = $("#mw");
+  function buyers() {
+    const n = CALLS[+calls.value];
+    $("#calls-out").textContent = nf.format(n);
+    calls.setAttribute("aria-valuetext", `${nf.format(n)} round trips`);
+    $$("[data-n]").forEach((e) => (e.textContent = nf.format(n)));
+    $("[data-far]").textContent = time(FAR * n);
+    $("[data-near]").textContent = time(NEAR * n);
+    bar("far").style.setProperty("--w", (FAR * n) / MAX_MS);
+    bar("near").style.setProperty("--w", (NEAR * n) / MAX_MS);
+    return n;
+  }
+  function owners() {
+    const m = MW[+mw.value];
+    $("#mw-out").textContent = `${m} MW`;
+    mw.setAttribute("aria-valuetext", `${m} megawatts`);
+    $("[data-mw]").textContent = `${m} MW`;
+    $("[data-gpus]").textContent = `about ${nf.format((m / HALF_MW) * GPUS_HALF)}`;
+    bar("mw").style.setProperty("--w", m / MW.at(-1));
+    bar("gpus").style.setProperty("--w", m / MW.at(-1));
+  }
+  // The only animation on the page: both lines drawn at one speed, so their durations are the measurement.
+  function draw() {
+    if (still) return;
+    const n = CALLS[+calls.value];
+    for (const [k, ms] of [["far", FAR * n], ["near", NEAR * n]]) {
+      const el = bar(k);
+      el.getAnimations().forEach((a) => a.cancel());
+      el.animate([{ width: "0%" }, { width: `${(ms / MAX_MS) * 100}%` }], { duration: ms / SCALE, easing: "linear" });
+    }
+  }
+  calls.addEventListener("input", buyers);
+  mw.addEventListener("input", owners);
+  $("#for-buyers").addEventListener("change", draw);
+  $$('input[name="for"]').forEach((r) => r.addEventListener("change", () => history.replaceState(null, "", r.id === "for-owners" ? "#owners" : "#top")));
+  if (location.hash === "#owners") $("#for-owners").checked = true;
+  buyers(); owners(); draw();
+})();
+</script>
+</body>
+</html>

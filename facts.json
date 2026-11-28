@@ -1,0 +1,32 @@
+{
+  "_note": "Every figure on the page is defined here once. build.mjs writes them into index.html; check.mjs fails if a numeral appears on the page that did not come from this file.",
+  "sources": {
+    "perf": {
+      "label": "Perimeter Compute, Performance page",
+      "url": "https://perimetercompute.com/performance",
+      "read": "2026-11-27"
+    },
+    "owners": {
+      "label": "Perimeter Compute, For Building Owners page",
+      "url": "https://perimetercompute.com/for-building-owners",
+      "read": "2026-11-27"
+    },
+    "latitude": {
+      "label": "Latitude Media, interview with David Hall, 3 August 2026",
+      "url": "https://www.latitudemedia.com/news/perimeter-compute-turn-spare-office-power-into-edge-ai-data-centers/",
+      "read": "2026-11-27"
+    }
+  },
+  "facts": {
+    "rtt_near": { "value": 3, "unit": "ms", "display": "3 ms", "condition": "Network round trip to GPUs across town", "source": "perf" },
+    "rtt_far": { "value": 70, "unit": "ms", "display": "70 ms", "condition": "Network round trip to GPUs 2,400 miles away", "source": "perf" },
+    "dist_far": { "value": 2400, "unit": "mi", "display": "2,400 mi", "condition": "Distance to the remote GPUs in Perimeter's benchmark", "source": "perf" },
+    "task_calls": { "value": 1000, "unit": "round trips", "display": "1,000", "condition": "Round trips in Perimeter's benchmark agent task: 20 turns of 50 calls", "source": "perf" },
+    "deploy_weeks": { "value": "6-12", "unit": "weeks", "display": "6 to 12 weeks", "condition": "Handshake to deployment for a new site", "source": "perf" },
+    "site_mw": { "value": "1-20", "unit": "MW", "display": "1 to 20 MW", "condition": "Capacity per building", "source": "owners" },
+    "owner_reply": { "value": 48, "unit": "hours", "display": "48 hours", "condition": "Time to a reply with next steps after an owner describes a building", "source": "owners" },
+    "load_drop": { "value": "30-60", "unit": "%", "display": "30% to 60%", "condition": "Reduction in power use in buildings the CEO walked, after years of efficiency work", "source": "latitude" },
+    "half_mw": { "value": 0.5, "unit": "MW", "display": "0.5 MW", "condition": "Smallest spare capacity Perimeter's CEO described", "source": "latitude" },
+    "gpus_half": { "value": 240, "unit": "GPUs", "display": "240 GPUs", "condition": "Current-generation GPUs that half a megawatt can serve", "source": "latitude" }
+  }
+}

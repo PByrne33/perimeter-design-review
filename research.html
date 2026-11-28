@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perimeter Compute: research</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="index.html">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 3.5h13v13h-13z" fill="none" stroke="#0D1822" stroke-width="1.6"/><path d="M3.5 14h13" stroke="#B4612C" stroke-width="2.4"/></svg>
+    Perimeter Compute <span style="font-weight:400;color:var(--ink-2)">· design review</span>
+  </a>
+  <nav aria-label="Review">
+    <a href="index.html">Start</a>
+    <a href="first-screen.html">First screen</a>
+    <a href="system.html">System</a>
+    <a href="research.html" aria-current="page">Research</a>
+  </nav>
+</header>
+
+<section class="lead">
+  <p class="eyebrow">Research</p>
+  <h1>The numbers are already strong. The site does not yet look like it believes them.</h1>
+  <p>What I read before drawing anything, what I think the real problem is, and where the brand could go after one screen.</p>
+</section>
+<main class="doc">
+  <section class="part"><h2>What Perimeter is</h2><div>
+    <p class="big">A GPU cloud made of floors in buildings that already had the power.</p>
+    <p>Two customers at once. <strong>AI teams</strong> get inference a few miles from their users without waiting years for a grid connection. <strong>Building owners</strong> get rent and a share of revenue from space they cannot lease.</p>
+    <p>The strongest material you have is numeric, and it is yours: 3 ms across town against 70 ms at 2,400 miles, a 1,000-call agent task, 6 to 12 weeks to a deployed site, 1 to 20 MW per building.</p>
+  </div></section>
+  <section class="part"><h2>The trust problem</h2><div>
+    <p class="big">Each reader is being asked to believe something slightly strange.</p>
+    <ul>
+      <li><strong>The AI team:</strong> that a basement in an office tower is real infrastructure.</li>
+      <li><strong>The owner:</strong> that a young GPU company in the mechanical room is a safe tenant.</li>
+    </ul>
+    <p>Both doubts have the same answer: show the actual place, state exact figures, and behave like building equipment, which is quiet, metered and inspected. That is where "steady, not edgy" comes from. It is the product, not a mood.</p>
+  </div></section>
+  <section class="part"><h2>The site today</h2><div>
+    <ul>
+      <li><strong>The headline speaks to an investor.</strong> "Solving AI's Speed-to-Power Bottleneck" describes the market. A buyer wants to know what changes for their workload.</li>
+      <li><strong>The best argument is one click away.</strong> The distance penalty is on the Performance page. It should be the first thing a buyer meets.</li>
+      <li><strong>It looks like the category.</strong> Dark navy, pale blue, and a typeface set that many new AI products share. Nothing on screen says "this one is inside a building".</li>
+      <li><strong>The building is missing.</strong> There are section labels for logistics, medical, commercial and hospitality, but no place you could point to.</li>
+      <li><strong>What works:</strong> the benchmark is honest about its method, the owner page explains the money clearly, and the three product names (Scout, Grid, Relay) are good.</li>
+    </ul>
+  </div></section>
+  <section class="part"><h2>Where it could go</h2><div>
+    <h3>Your city, your distance</h3>
+    <p>The model on the first screen is a generic city. The strongest version is the reader's own. A buyer in Boston sees Boston, with the real building the GPUs are in and their own distance to it.</p>
+    <ol>
+      <li><strong>Pick your metro.</strong> The page offers the metros Perimeter is in and draws the real block from open building footprints. A location guess can set the default, but the reader chooses, because a guess is often a city out.</li>
+      <li><strong>Measure it, do not model it.</strong> Distance is not latency. The browser times a real round trip to the nearest hub and to a remote region, and shows both. That is a figure the buyer measured themselves.</li>
+      <li><strong>The same for owners.</strong> Their own building, highlighted, with what its spare capacity could run.</li>
+    </ol>
+    <p>The limit is honest and worth saying: the page can only be as specific as the sites that exist. Where there is no hub yet, it says so, or gives a date. So this grows with the company, one metro at a time.</p>
+    <h3>One model, used everywhere</h3>
+    <p>The paper city can carry the whole site. Scout is the survey of the building, Grid is the fit-out of the floor, Relay is the lines between buildings. Each product is a stage of the same zoom, so the names explain themselves.</p>
+    <h3>Facts that agents can read</h3>
+    <p>You build for agents as much as for people. The file that feeds the page could be published as it is, so an agent comparing compute providers reads the same figures, conditions and sources a person does.</p>
+    <h3>An owner's version of the same tool</h3>
+    <p>The owner view already turns spare megawatts into GPUs. With published terms it could turn them into income, which is the number an owner is waiting for.</p>
+    <h3>A printed sheet</h3>
+    <p>Owners and their engineers pass paper around. A one-page rating sheet per building, in the same type and copper, would travel further than a link.</p>
+  </div></section>
+  <section class="part"><h2>What I read</h2><div>
+    <ul>
+      <li><a href="https://perimetercompute.com/">perimetercompute.com</a>: the home page, its structure and its type.</li>
+      <li><a href="https://perimetercompute.com/performance">The Performance page</a>: the distance benchmark and how it is measured.</li>
+      <li><a href="https://perimetercompute.com/for-building-owners">For Building Owners</a>: the owner economics and where you deploy.</li>
+      <li><a href="https://www.latitudemedia.com/news/perimeter-compute-turn-spare-office-power-into-edge-ai-data-centers/">Latitude Media, 3 August 2026</a>: David Hall on spare capacity, GPU counts and who pays for what.</li>
+      <li>Your job posts, for how the team works with agents. "Anything that matters is a check that fails" shaped the three rules.</li>
+    </ul>
+    <p>All read on 27 November 2026. Every figure on the first screen comes from the first four, and <code>facts.json</code> records which.</p>
+  </div></section>
+</main>
+
+<footer class="foot"><p>A design exercise by Pierre Byrne for Perimeter Compute, November 2026. Not Perimeter's site. Every figure is Perimeter's own, with its source listed under Research.</p></footer>
+</body>
+</html>
