@@ -137,14 +137,17 @@ const ROOMS = { // width, height, depth of each space, and what its floor is
 // buildRoom(THREE, kind, accent, tex) returns { group, eye, look, fov }. The group is self-lit; show one at a time.
 export function buildRoom(THREE, kind, accent, tex) {
   const R = ROOMS[kind], [W, H, D] = R.size, g = new THREE.Group();
+  // Two layers, so each can be shown alone: what the building already had, and what Perimeter adds. The lamps belong to neither, so the racks stay lit by themselves.
+  const here = new THREE.Group(), ours = new THREE.Group(); g.add(here, ours);
+  let into = here;
   const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0, envMapIntensity: 0.3, ...o });
   const flat = (color) => new THREE.MeshBasicMaterial({ color });
-  const box = (w, h, d, x, y, z, mat) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); b.position.set(x, y, z); g.add(b); return b; };
-  const tube = (r, len, x, y, z, mat, axis = "z") => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 20), mat); c.position.set(x, y, z); if (axis === "z") c.rotation.x = Math.PI / 2; if (axis === "x") c.rotation.z = Math.PI / 2; g.add(c); return c; };
+  const box = (w, h, d, x, y, z, mat) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); b.position.set(x, y, z); into.add(b); return b; };
+  const tube = (r, len, x, y, z, mat, axis = "z") => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 20), mat); c.position.set(x, y, z); if (axis === "z") c.rotation.x = Math.PI / 2; if (axis === "x") c.rotation.z = Math.PI / 2; into.add(c); return c; };
   const light = (x, y, z, power = 9, reach = 30, color = 0xffffff) => { const l = new THREE.PointLight(color, power * 0.5, reach, 1.5); l.position.set(x, Math.min(y, H - 2.1), z); g.add(l); }; // lamps sit well below the ceiling and run at half power: no hot spots
   const fitting = (x, y, z, len, along = "z", w = 0.26) => { // a strip light in its housing
     const p = new THREE.Mesh(new THREE.PlaneGeometry(along === "z" ? w : len, along === "z" ? len : w), new THREE.MeshBasicMaterial({ color: 0xf6f1e6 }));
-    p.rotation.x = Math.PI / 2; p.position.set(x, y, z); g.add(p);
+    p.rotation.x = Math.PI / 2; p.position.set(x, y, z); into.add(p);
     box(along === "z" ? w + 0.2 : len + 0.2, 0.09, along === "z" ? len + 0.2 : w + 0.2, x, y + 0.06, z, std(0xdedbd3));
   };
   const wall = std(0xf0ede5, { emissive: 0xfff3e2, emissiveIntensity: 0.06 }), low = std(0xd9d5cc), steel = std(0xbfbcb4, { roughness: 0.45, metalness: 0.55, envMapIntensity: 0.9 }), copper = copperMetal(THREE, accent), glowWhite = flat(0xf3eee3);
@@ -154,16 +157,26 @@ export function buildRoom(THREE, kind, accent, tex) {
   let floorMat;
   if (kind === "office") { const t = tex.tile.clone(); t.needsUpdate = true; t.repeat.set(W / 0.6, D / 0.6); floorMat = std(0xdcd9d2, { map: t, roughness: 0.42, envMapIntensity: 0.4 }); }
   else floorMat = std({ hotel: 0xd6d2c9, logistics: 0xdcd8cf, medical: 0xc8c4bb }[kind], { roughness: { hotel: 0.6, logistics: 0.5, medical: 0.8 }[kind], envMapIntensity: 0.35 });
-  const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat); fl.rotation.x = -Math.PI / 2; g.add(fl);
-  const ce = new THREE.Mesh(new THREE.PlaneGeometry(W, D), std(kind === "medical" ? 0xe6e2d9 : 0xeeebe3, { emissive: 0xfff3e2, emissiveIntensity: { office: 0.24, hotel: 0.22, logistics: 0.16, medical: 0.26 }[kind] })); ce.rotation.x = Math.PI / 2; ce.position.y = H; g.add(ce);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat); fl.rotation.x = -Math.PI / 2; here.add(fl);
+  const ce = new THREE.Mesh(new THREE.PlaneGeometry(W, D), std(kind === "medical" ? 0xe6e2d9 : 0xeeebe3, { emissive: 0xfff3e2, emissiveIntensity: { office: 0.24, hotel: 0.22, logistics: 0.16, medical: 0.26 }[kind] })); ce.rotation.x = Math.PI / 2; ce.position.y = H; here.add(ce);
   box(W, H, 0.3, 0, H / 2, -D / 2, wall); box(W, H, 0.3, 0, H / 2, D / 2, wall); box(0.3, H, D, -W / 2, H / 2, 0, wall);
   if (kind !== "medical") box(0.3, H, D, W / 2, H / 2, 0, wall);
 
   // the racks: the same cabinets in every room, with a copper busway bringing them power
-  const per = Math.floor((D - 5) / 0.92), cab = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 2.4, 0.86), [doorMat, doorMat, steel, steel, steel, steel], R.rows.length * per), m4 = new THREE.Matrix4();
+  // Perimeter's parts have their own materials, so that layer can fade without touching the building's steel or the building's own copper pipes.
+  const steelO = steel.clone(), copperO = copperMetal(THREE, accent);
+  into = ours;
+  const per = Math.floor((D - 5) / 0.92), cab = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 2.4, 0.86), [doorMat, doorMat, steelO, steelO, steelO, steelO], R.rows.length * per), m4 = new THREE.Matrix4();
   let n = 0; for (const x of R.rows) for (let k = 0; k < per; k++) cab.setMatrixAt(n++, m4.makeTranslation(x, 1.2, -D / 2 + 2.2 + k * 0.92));
-  g.add(cab);
-  for (const x of R.rows) { box(1.24, 0.1, per * 0.92, x, 2.46, -D / 2 + 1.8 + (per * 0.92) / 2, steel); box(0.16, 0.12, per * 0.92, x, 2.72, -D / 2 + 1.8 + (per * 0.92) / 2, copper); }
+  ours.add(cab);
+  for (const x of R.rows) { box(1.24, 0.1, per * 0.92, x, 2.46, -D / 2 + 1.8 + (per * 0.92) / 2, steelO); box(0.16, 0.12, per * 0.92, x, 2.72, -D / 2 + 1.8 + (per * 0.92) / 2, copperO); }
+  if (kind === "logistics") for (const x of [-0.95, 0.95]) box(0.045, 0.02, D - 2, x, 0.012, 0, copperO); // the walkway Perimeter marks between the rows
+  if (kind === "medical") { // the fenced enclosure Perimeter puts round its racks
+    const x0 = 0.6, x1 = 10.2;
+    for (let z = -D / 2 + 1; z <= D / 2 - 1.5; z += 2.4) for (const x of [x0, x1]) box(0.07, 2.9, 0.07, x, 1.45, z, steelO);
+    for (const x of [x0, x1]) for (const yy of [0.12, 1.5, 2.9]) box(0.05, 0.05, D - 2.5, x, yy, -0.25, steelO);
+  }
+  into = here;
 
   if (kind === "office") { // a floor of an office tower: raised tiles, a low tiled ceiling, strip lights over each aisle
     for (const x of [-12.4, -5.85, 0, 5.85, 12.4]) for (const z of [-7.4, 0, 7.4]) fitting(x, H - 0.04, z, 5.6);
@@ -186,18 +199,14 @@ export function buildRoom(THREE, kind, accent, tex) {
     for (const x of [-W / 2 + 0.22, W / 2 - 0.22]) for (const z of [-9, 0, 9]) box(0.1, 0.22, 6.5, x, 5.2, z, glowWhite); // long fittings down both walls
     for (let k = 0; k < 15; k++) box(6.4, 0.26, 0.12, 0, 0.2 + k * 0.3, -D / 2 + 0.25, k % 2 ? low : wall);
     box(6.8, 0.3, 0.3, 0, 4.85, -D / 2 + 0.3, steel);
-    for (const x of [-0.95, 0.95]) box(0.045, 0.02, D - 2, x, 0.012, 0, copper); // the marked walkway
   } else { // one deck of a parking structure: a low ceiling on round columns, marked bays, daylight along the open side
     for (const z of [-12, -4, 4, 12]) { box(W, 0.55, 0.7, 0, H - 0.27, z, std(0xd9d5cc)); for (const x of [-10, -1, 13.2]) tube(0.36, H, x, H / 2, z, std(0xe9e5dc), "y"); }
     for (let z = -D / 2 + 2.5; z < D / 2 - 1; z += 2.6) box(4.8, 0.02, 0.12, -11.2, 0.012, z, flat(0xf4f1ea));
     box(0.3, 1.1, D, W / 2, 0.55, 0, std(0xe4e0d7)); box(0.4, 0.5, D, W / 2, H - 0.25, 0, std(0xd4d0c7));
-    const sky = new THREE.Mesh(new THREE.PlaneGeometry(D + 30, 14), flat(0xfbf7ee)); sky.rotation.y = -Math.PI / 2; sky.position.set(W / 2 + 9, 2, 0); g.add(sky);
+    const sky = new THREE.Mesh(new THREE.PlaneGeometry(D + 30, 14), flat(0xfbf7ee)); sky.rotation.y = -Math.PI / 2; sky.position.set(W / 2 + 9, 2, 0); here.add(sky);
     for (const [bx, bh, bz] of [[5, 5.4, -10], [7, 3.6, 2], [4.5, 6.2, 11]]) box(3, bh, 5, W / 2 + bx, bh / 2 - 1.5, bz, flat(0xeae6dc)); // the town outside
     for (const z of [-16, -8, 0, 8, 16]) for (const x of [-11, -5, 5.2]) fitting(x, H - 0.06, z, 3, "x", 0.22);
     for (const z of [-10, 0, 10]) light(W / 2 - 1, 2.2, z, 30, 28, 0xfff3de); for (const z of [-8, 8]) light(-5, 2.6, z, 11, 24); light(5.2, 2.7, 0, 8, 20);
-    const x0 = 0.6, x1 = 10.2; // a fenced enclosure round the racks
-    for (let z = -D / 2 + 1; z <= D / 2 - 1.5; z += 2.4) for (const x of [x0, x1]) box(0.07, 2.9, 0.07, x, 1.45, z, steel);
-    for (const x of [x0, x1]) for (const yy of [0.12, 1.5, 2.9]) box(0.05, 0.05, D - 2.5, x, yy, -0.25, steel);
   }
-  return { group: g, eye: R.eye, look: R.look, fov: R.fov, notes: R.notes };
+  return { group: g, here, ours, eye: R.eye, look: R.look, fov: R.fov, notes: R.notes };
 }

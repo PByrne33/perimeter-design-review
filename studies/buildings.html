@@ -26,11 +26,18 @@
 .stage .cap:hover i, .stage .cap.hot i { text-decoration-thickness: 2px; }
 /* under the controls: one sentence about the room, and a two-line key of what was here and what Perimeter adds */
 .under { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 8px clamp(24px, 5vw, 80px); padding: 10px var(--gutter) 44px; min-height: 6.4em; }
-.key { margin: 0; padding: 0; list-style: none; font-family: var(--plate); font-size: 15.5px; font-weight: 500; line-height: 1.6; color: var(--ink); }
-.key li { padding-left: 18px; position: relative; }
-.key li::before { content: ""; position: absolute; left: 0; top: .5em; width: 8px; height: 8px; background: currentColor; }
-.key li.c { color: var(--copper-ink); } .key li.c::before { background: var(--copper-metal, var(--copper)); }
+.key { margin: 0; padding: 0; list-style: none; font-family: var(--plate); font-size: 15.5px; font-weight: 500; line-height: 1.35; color: var(--ink); }
+.key li + li { margin-top: 2px; }
+/* Each line of the key is a switch. A filled square is shown; an empty one is hidden. */
+.key button { font: inherit; color: inherit; background: none; border: 0; padding: 7px 0 7px 22px; position: relative; text-align: left; cursor: pointer; }
+.key button::before { content: ""; position: absolute; left: 0; top: .78em; width: 10px; height: 10px; box-sizing: border-box; border: 1.5px solid currentColor; background: currentColor; }
+.key button.c { color: var(--copper-ink); }
+.key button.c::before { background: var(--copper-metal, var(--copper)); border-color: var(--copper-ink); }
+.key button[aria-pressed="false"] { color: var(--ink-2); }
+.key button[aria-pressed="false"]::before { background: none; }
+.key button[aria-pressed="false"] span { text-decoration: line-through; text-decoration-thickness: 1px; }
 .key b { font-weight: 600; }
+.key small { display: block; font-size: 13px; color: var(--ink-2); margin: 8px 0 0; }
 .stage.inside .cap { display: none; }
 @media (max-width: 820px) { .under { grid-template-columns: minmax(0, 1fr); } }
 
@@ -147,7 +154,8 @@ if (renderer) {
     if (kind) {
       const r = (rooms[kind] ||= (() => { const r = buildRoom(THREE, kind, ACCENT, tex); r.group.position.set(0, -900, 0); scene.add(r.group); return r; })());
       r.group.visible = true; look.set(r.look[0], r.look[1] - 900, r.look[2]); fov = r.fov;
-      key.innerHTML = r.notes.map(([, , , text, ours]) => `<li class="${ours ? "c" : ""}"><b>${ours ? "Perimeter" : "Already here"}:</b> ${text[0].toLowerCase() + text.slice(1)}</li>`).join("");
+      for (const layer of [r.here, r.ours]) { layer.visible = true; for (const m of mats(layer)) { m.opacity = 1; m.transparent = false; m.needsUpdate = true; } }
+      key.innerHTML = r.notes.map(([, , , text, ours]) => `<li><button type="button" class="${ours ? "c" : ""}" aria-pressed="true" data-layer="${ours ? "ours" : "here"}"><b>${ours ? "Perimeter adds" : "Already here"}:</b> <span>${text[0].toLowerCase() + text.slice(1)}</span></button></li>`).join("") + "<li><small>Switch either off to see the other by itself.</small></li>";
       return new THREE.Vector3(r.eye[0], r.eye[1] - 900, r.eye[2]);
     }
     key.innerHTML = ""; look.copy(home[1]); fov = home[2]; return home[0].clone();
@@ -158,6 +166,32 @@ if (renderer) {
     requestAnimationFrame(tick);
   });
   const paper = (on) => new Promise((done) => { wash.classList.toggle("on", on); setTimeout(done, still ? 0 : 175); });
+  // Layers. Every room is built as two groups: what the building already had, and what Perimeter adds. Each can be faded out to see the other alone.
+  const mats = (group) => { const set = new Set(); group.traverse((o) => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => set.add(m)); }); return [...set]; };
+  async function layer(which, on) {
+    const group = rooms[inside][which], list = mats(group);
+    if (on) group.visible = true;
+    for (const m of list) { m.transparent = true; m.needsUpdate = true; }
+    await glide(460, (e) => { const o = on ? e : 1 - e; for (const m of list) m.opacity = o; });
+    if (!on) group.visible = false; else for (const m of list) { m.transparent = false; m.opacity = 1; m.needsUpdate = true; }
+    draw();
+  }
+  const LEFT = {
+    both: (k) => `${KINDS[k].about} The cabinets and the copper busway over them are the same in every building.`,
+    here: () => "The space as Perimeter finds it. The walls, the floor, the power and the cooling are the building's, and they were paid for long ago.",
+    ours: () => "This is everything Perimeter brings: cabinets, and the copper busway that feeds them. Nothing else in the room had to be built.",
+  };
+  key.addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-layer]"); if (!b || busy || !inside) return;
+    busy = true;
+    const on = b.getAttribute("aria-pressed") !== "true", other = key.querySelector(`button[data-layer="${b.dataset.layer === "here" ? "ours" : "here"}"]`);
+    b.setAttribute("aria-pressed", on);
+    if (!on && other.getAttribute("aria-pressed") !== "true") { other.setAttribute("aria-pressed", "true"); layer(other.dataset.layer, true); } // never an empty view: switching the last one off brings the other back
+    await layer(b.dataset.layer, on);
+    const h = key.querySelector('[data-layer="here"]').getAttribute("aria-pressed") === "true", o = key.querySelector('[data-layer="ours"]').getAttribute("aria-pressed") === "true";
+    about.textContent = LEFT[h && o ? "both" : h ? "here" : "ours"](inside);
+    busy = false;
+  });
   async function go(kind) {
     if (busy || kind === inside) return; busy = true; heat(null);
     const from = pos.clone(), was = inside;
