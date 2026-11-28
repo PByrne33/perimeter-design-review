@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perimeter Compute: the mark in motion</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' fill='%23F1EFE8'/%3E%3Cpath d='M27 88V15h44v44H27' fill='none' stroke='%230D1822' stroke-width='10'/%3E%3Crect x='38' y='26' width='22' height='22' fill='%23B4612C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+<style>
+.lead { padding-top: clamp(24px, 4vh, 44px); }
+.lead h1 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
+.level { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: clamp(16px, 4vw, 72px); padding: clamp(26px, 4.5vh, 46px) 0; border-top: 1px solid var(--ink); }
+.level h2 { font: 500 17px/1.3 var(--sans); margin: 0 0 8px; }
+.level > div:first-child p { margin: 0 0 14px; font-size: 15px; color: var(--ink-2); max-width: 26em; }
+.do { font: 500 15px var(--plate); color: var(--ink); background: none; border: 0; border-bottom: 1.5px solid var(--ink); padding: 8px 0 3px; margin: 0 22px 6px 0; cursor: pointer; }
+.do[aria-pressed="true"] { color: var(--copper-ink); border-color: var(--copper-ink); }
+.mark path { fill: none; stroke: var(--ink); stroke-width: 10; }
+.mark rect { fill: var(--copper); }
+.lock { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 36px); min-height: 220px; }
+.lock svg { width: clamp(110px, 14vw, 190px); height: auto; flex: none; }
+.wm { font-family: var(--plate); text-transform: uppercase; letter-spacing: .09em; line-height: 1.04; font-size: clamp(30px, 5vw, 68px); }
+.wm b { display: block; font-weight: 600; } .wm span { display: block; font-weight: 400; }
+/* the loader: a stage the size of a screen */
+.stage { position: relative; aspect-ratio: 16 / 10; background: var(--ink); overflow: hidden; border: 1px solid var(--ink); }
+.stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cover { position: absolute; inset: 0; background: var(--paper); display: grid; place-items: center; }
+.cover div { display: grid; justify-items: center; gap: 18px; }
+.cover svg { width: clamp(64px, 9vw, 104px); height: auto; }
+.cover small { font: 500 12.5px var(--plate); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.stop li { margin: 0 0 10px; max-width: 44em; }
+@media (max-width: 760px) { .level { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <a class="mark" href="../index.html">
+    <svg viewBox="0 0 96 96" aria-hidden="true"><path d="M27 88V15h44v44H27" fill="none" stroke="#0D1822" stroke-width="10"/><rect x="38" y="26" width="22" height="22" fill="#B4612C"/></svg>
+    Perimeter Compute <span style="font-weight:400;color:var(--ink-2)">· design review</span>
+  </a>
+  <nav aria-label="Review"><a href="../index.html">Start</a><a href="../first-screen.html">First screen</a><a href="../system.html">System</a><a href="../research.html">Research</a></nav>
+</header>
+<main id="content">
+<section class="lead">
+  <p class="eyebrow">A study</p>
+  <h1>The mark in motion</h1>
+  <p class="lede">This brand never moves unless the reader started it, or the movement is showing distance or time. A loader is time. So the one place the mark may draw itself is while the page is being built.</p>
+</section>
+
+<section class="level">
+  <div>
+    <h2>The mark draws itself</h2>
+    <p>One line walks the outline of a room. When the outline closes, the copper floor is fitted, and the name arrives. It plays once and stops.</p>
+    <button class="do" id="again" type="button">Draw it again</button>
+  </div>
+  <div class="lock" id="lock" role="img" aria-label="The Perimeter Compute mark and name">
+    <svg class="mark" viewBox="0 0 96 96" aria-hidden="true"><path d="M27 88V15h44v44H27" pathLength="1"/><rect x="38" y="26" width="22" height="22"/></svg>
+    <div class="wm" aria-hidden="true"><b>Perimeter</b><span>Compute</span></div>
+  </div>
+</section>
+
+<section class="level">
+  <div>
+    <h2>The loader</h2>
+    <p>The line is the progress. It is as long as the share of the room that has been built, so a slow connection draws it slowly and a fast one never shows it at all. This is a demonstration; the first screen runs the real one. No spinner, and no percentage.</p>
+    <p><button class="do" type="button" data-speed="fast">Fast connection</button><button class="do" type="button" data-speed="typical" aria-pressed="true">Typical</button><button class="do" type="button" data-speed="slow">Slow</button></p>
+  </div>
+  <div class="stage" id="stage" role="img" aria-label="A screen loading: the mark draws as the page is built, then the room appears.">
+    <img src="../preview/first-screen.jpg" alt="">
+    <div class="cover" id="cover"><div>
+      <svg class="mark" viewBox="0 0 96 96" aria-hidden="true"><path d="M27 88V15h44v44H27" pathLength="1"/><rect x="38" y="26" width="22" height="22"/></svg>
+      <small>Building the room</small>
+    </div></div>
+  </div>
+</section>
+
+<section class="level">
+  <div><h2>Where I would stop</h2></div>
+  <ul class="stop">
+    <li><strong>Once.</strong> The mark draws on the first load of a visit and never again. It does not loop, and it does not replay on hover.</li>
+    <li><strong>Only as long as the wait.</strong> If the room is ready in under a third of a second, nothing is shown. Once the room is ready, the line closes in a quarter of a second at most.</li>
+    <li><strong>Linear.</strong> The line moves at the speed of the work. No easing, no bounce, no overshoot.</li>
+    <li><strong>Still when asked.</strong> With reduced motion on, the finished mark is shown and the page appears when it is ready.</li>
+    <li><strong>Nowhere else.</strong> In the header, on a card, on a plate, the mark is still.</li>
+  </ul>
+</section>
+</main>
+<footer class="foot"><p>A design exercise by Pierre Byrne for Perimeter Compute, November 2026. Not Perimeter's site. The mark shown is a proposal.</p></footer>
+<script>
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Every mark is the same three parts: the line, the copper room, and (where there is one) the name.
+const parts = (root) => ({ line: root.querySelector("path"), room: root.querySelector("rect"), name: root.querySelector(".wm") });
+const set = (m, drawn, room, name) => { m.line.style.strokeDasharray = "1"; m.line.style.strokeDashoffset = String(1 - drawn); m.room.style.opacity = room; if (m.name) m.name.style.opacity = name; };
+const run = (ms, each) => new Promise((done) => { if (still || ms <= 0) { each(1); return done(); } const t0 = performance.now(); (function tick(now) { const e = Math.min(1, (now - t0) / ms); each(e); e < 1 ? requestAnimationFrame(tick) : done(); })(t0); });
+
+// 1. The mark draws itself: the line, then the room, then the name. Each step is linear.
+const lock = parts(document.getElementById("lock"));
+let turn = 0;
+async function draw() {
+  const mine = ++turn, live = () => mine === turn;
+  set(lock, 0, 0, 0);
+  await run(640, (e) => live() && set(lock, e, 0, 0));
+  await run(160, (e) => live() && set(lock, 1, e, 0));
+  await run(160, (e) => live() && set(lock, 1, 1, e));
+}
+document.getElementById("again").addEventListener("click", draw);
+new IntersectionObserver((seen, io) => { if (seen[0].isIntersecting) { io.disconnect(); draw(); } }, { threshold: 0.6 }).observe(document.getElementById("lock"));
+
+// 2. The loader. The work arrives in steps (code, textures, first frame); the line glides to each one.
+const cover = document.getElementById("cover"), load = parts(cover);
+const SPEED = { fast: [[0.6, 90], [1, 120]], typical: [[0.3, 350], [0.72, 650], [1, 500]], slow: [[0.18, 900], [0.4, 1300], [0.75, 1500], [1, 1100]] };
+let job = 0;
+async function loader(kind) {
+  const mine = ++job, live = () => mine === job, steps = SPEED[kind], total = steps.reduce((a, s) => a + s[1], 0);
+  document.querySelectorAll("[data-speed]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.speed === kind));
+  cover.style.opacity = 1; cover.style.visibility = "visible"; set(load, 0, 0);
+  cover.firstElementChild.style.visibility = total < 300 ? "hidden" : "visible"; // a wait this short shows nothing
+  let at = 0;
+  for (const [to, ms] of steps) { const from = at; await run(ms, (e) => live() && set(load, from + (to - from) * e, 0)); at = to; if (!live()) return; }
+  await run(160, (e) => live() && set(load, 1, e));
+  await new Promise((r) => setTimeout(r, total < 300 ? 0 : 220));
+  await run(160, (e) => live() && (cover.style.opacity = 1 - e));
+  if (live()) cover.style.visibility = "hidden";
+}
+document.querySelectorAll("[data-speed]").forEach((b) => b.addEventListener("click", () => loader(b.dataset.speed)));
+new IntersectionObserver((seen, io) => { if (seen[0].isIntersecting) { io.disconnect(); loader("typical"); } }, { threshold: 0.5 }).observe(document.getElementById("stage"));
+</script>
+</body>
+</html>

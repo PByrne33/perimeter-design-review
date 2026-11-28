@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Perimeter marks, working sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #F1EFE8; --ink: #0D1822; --ink-2: #414C58; --copper: #B4612C; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.4 "IBM Plex Sans", sans-serif; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .cell { padding: 40px 36px; border-right: 1px solid #0d182222; border-bottom: 1px solid #0d182222; }
+  .dark { background: var(--ink); color: var(--paper); }
+  .dark svg { --ink: #F1EFE8; --copper: #D08A52; }
+  h2 { font: 600 13px "IBM Plex Sans Condensed"; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 22px; color: inherit; opacity: .7; }
+  .lock { display: flex; align-items: center; gap: 18px; margin-top: 28px; }
+  .wm { font-family: "IBM Plex Sans Condensed"; text-transform: uppercase; letter-spacing: .09em; line-height: 1.02; }
+  .wm b { display: block; font-weight: 600; font-size: 30px; }
+  .wm span { display: block; font-weight: 400; font-size: 30px; }
+  .sizes { display: flex; align-items: flex-end; gap: 18px; margin-top: 26px; }
+  svg { display: block; }
+</style>
+<svg width="0" height="0" style="position:absolute">
+  <!-- A. One fitted floor: a building in elevation on its ground line, one floor in copper. -->
+  <symbol id="a" viewBox="0 0 96 96">
+    <path d="M25 83V13h46v70" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linejoin="miter"/>
+    <path d="M25 30h46M25 47h46M25 64h46" stroke="var(--ink)" stroke-width="3.5"/>
+    <rect x="28" y="48.75" width="40" height="13.5" fill="var(--copper)"/>
+    <path d="M8 83h80" stroke="var(--ink)" stroke-width="6"/>
+  </symbol>
+  <symbol id="a-s" viewBox="0 0 96 96">
+    <path d="M24 82V14h48v68" fill="none" stroke="var(--ink)" stroke-width="9"/>
+    <rect x="28.5" y="42" width="39" height="20" fill="var(--copper)"/>
+    <path d="M6 82h84" stroke="var(--ink)" stroke-width="9"/>
+  </symbol>
+  <!-- B. Plan P: the monogram kept, the hexagon dropped. The bowl is a room in plan; the fitted floor is the copper inside it. -->
+  <symbol id="b" viewBox="0 0 96 96">
+    <path d="M27 88V15h44v44H27" fill="none" stroke="var(--ink)" stroke-width="10" stroke-linejoin="miter"/>
+    <rect x="38" y="26" width="22" height="22" fill="var(--copper)"/>
+  </symbol>
+  <!-- C. The closed traverse: a perimeter with one corner brought to life by the tick. -->
+  <symbol id="c" viewBox="0 0 96 96">
+    <path d="M58 16H16v64h64V38" fill="none" stroke="var(--ink)" stroke-width="9" stroke-linejoin="miter"/>
+    <path d="M52 8l36 36" stroke="var(--copper)" stroke-width="9"/>
+  </symbol>
+</svg>
+<div class="row" id="light"></div>
+<div class="row" id="dark"></div>
+<script>
+  const names = { a: "A. One fitted floor", b: "B. Plan P", c: "C. Closed traverse" };
+  for (const [host, cls] of [["light", ""], ["dark", "dark"]]) {
+    for (const k of ["a", "b", "c"]) {
+      const small = k === "a" ? "a-s" : k;
+      document.getElementById(host).insertAdjacentHTML("beforeend", `<div class="cell ${cls}"><h2>${names[k]}</h2>
+        <svg width="150" height="150"><use href="#${k}"/></svg>
+        <div class="lock"><svg width="66" height="66"><use href="#${k}"/></svg><div class="wm"><b>Perimeter</b><span>Compute</span></div></div>
+        <div class="sizes">${[48, 32, 24, 16].map((s) => `<svg width="${s}" height="${s}"><use href="#${s <= 24 ? small : k}"/></svg>`).join("")}</div></div>`);
+    }
+  }
+</script>
+</html>
