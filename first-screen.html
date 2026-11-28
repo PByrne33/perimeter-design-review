@@ -151,23 +151,23 @@ input[type="range"]::-moz-range-thumb { width: 7px; height: 23px; background: li
 .gauge .row .what { font-family: var(--plate); font-size: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .gauge .row .eq { display: flex; align-items: baseline; gap: 10px; }
 .gauge .row .eq b { font-size: clamp(34px, 3.6vw, 52px); font-weight: 500; letter-spacing: -.04em; line-height: 1.05; margin-right: 6px; }
-.gauge .bar { height: 3px; }
-.gauge .near .bar, .span .near .bar { height: 4px; border-radius: .5px; }
 .row .eq var { font-style: normal; }
 .row .eq b { color: var(--ink); font-weight: 500; font-size: 17px; }
 .row.near .eq b, .row.near .what { color: var(--copper-ink); }
 .track { grid-column: 1 / -1; height: 18px; display: flex; align-items: center; }
-.bar { position: relative; height: 2px; width: calc(var(--w, 0) * 100%); background: var(--ink); transition: width var(--t-state) linear; }
-.near .bar { background: var(--copper-metal); }
-.near .bar::before, .near .bar::after { background: var(--copper); }
-.bar::before, .bar::after { content: ""; position: absolute; top: -6px; width: 1.5px; height: 14px; background: inherit; transform: rotate(40deg); }
-.bar::before { left: -1px; } .bar::after { right: -1px; }
+.bar { position: relative; height: 3px; width: calc(var(--w, 0) * 100%); min-width: 6px; background: var(--ink); border-radius: 1px; }
+.near .bar { background: var(--copper-metal); height: 4px; }
+/* Each end is a stop: a short upright piece of the same metal, joined to the bar like the lug on the end of a busbar. */
+.bar::before, .bar::after { content: ""; position: absolute; top: 50%; translate: 0 -50%; width: 3px; height: 13px; border-radius: 1px; background: var(--ink); }
+.bar::before { left: 0; } .bar::after { right: 0; }
+.near .bar::before, .near .bar::after { width: 4px; height: 14px; background: linear-gradient(90deg, #7E3D17, #C0703A 35%, #E6AE86 52%, #B4612C 75%, #7E3D17); box-shadow: 0 1px 1px rgba(13, 24, 34, .25); }
+/* A bar that runs past the scale is cut with the draughtsman's break: two strokes through the line, with the line carrying on beyond them. */
+.bar.off::after { right: 14px; width: 9px; height: 15px; border-radius: 0; background: var(--paper); border-inline: 1.5px solid var(--ink); transform: skewX(-24deg); }
 .axis { display: flex; justify-content: space-between; border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 7px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-2);
   background: repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px calc(100% / 7)) top left / calc(100% + 1px) 5px no-repeat; }
 .span { max-width: 30rem; margin-top: 4px; }
 .span .row .what { font-size: 14px; } .span .row .eq b { font-size: 13px; }
 .span .axis { background: repeating-linear-gradient(90deg, var(--rule) 0 1px, transparent 1px calc(100% / 4)) top left / calc(100% + 1px) 5px no-repeat; }
-.bar.off::after { transform: none; top: -7px; right: -9px; width: 9px; height: 16px; background: none; border: solid var(--ink); border-width: 0 0 1.5px 0; rotate: -58deg; } /* the line runs off the scale */
 .again { font: inherit; color: var(--ink); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; cursor: pointer; }
 html:not(.js) .again { display: none; }
 .note { font-size: 14px; line-height: 1.45; color: var(--ink-2); margin: 12px 0 0; max-width: 62ch; }
@@ -216,7 +216,7 @@ html:not(.gl) .ch.last { min-height: 0; }
   input[type="range"]::-webkit-slider-thumb { width: 14px; height: 32px; margin-top: -16px; }
   input[type="range"]::-moz-range-thumb { width: 14px; height: 32px; }
 }
-@media (prefers-reduced-motion: reduce) { .bar, .btn { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
 </style>
 </head>
 <body>
@@ -357,7 +357,7 @@ html:not(.gl) .ch.last { min-height: 0; }
     <div class="gauge" aria-labelledby="g-b">
       <div class="gauge-h">
         <h3 id="g-b">Time on the wire for one agent task</h3>
-        <div class="ctl"><label for="calls">Round trips</label><input type="range" id="calls" min="0" max="5" step="1" value="5"><output for="calls" id="calls-out" data-input>1,000</output></div>
+        <div class="ctl"><label for="calls">Round trips</label><input type="range" id="calls" min="10" max="1000" step="10" value="1000"><output for="calls" id="calls-out" data-input>1,000</output></div>
       </div>
       <div class="row far"><span class="what">GPUs <data class="dim" data-fact="dist_far" value="2400" title="Distance to the remote GPUs in Perimeter's benchmark. Source: Perimeter Compute, Performance page.">2,400 mi</data> away</span><span class="eq" data-computed="rtt_far * round trips"><b data-far>70.0 s</b>= 70 ms × <var data-n>1,000</var></span><div class="track"><i class="bar" data-bar="far" style="--w:1"></i></div></div>
       <div class="row near"><span class="what">GPUs across town, on Perimeter</span><span class="eq" data-computed="rtt_near * round trips"><b data-near>3.0 s</b>= 3 ms × <var data-n>1,000</var></span><div class="track"><i class="bar" data-bar="near" style="--w:.042857"></i></div></div>
@@ -373,7 +373,7 @@ html:not(.gl) .ch.last { min-height: 0; }
     <div class="gauge" aria-labelledby="g-o">
       <div class="gauge-h">
         <h3 id="g-o">GPUs your building could power</h3>
-        <div class="ctl"><label for="mw">Spare capacity</label><input type="range" id="mw" min="0" max="5" step="1" value="2"><output for="mw" id="mw-out" data-input>2 MW</output></div>
+        <div class="ctl"><label for="mw">Spare capacity</label><input type="range" id="mw" min="0.5" max="20" step="0.5" value="2"><output for="mw" id="mw-out" data-input>2 MW</output></div>
       </div>
       <div class="row far"><span class="what">Spare electrical capacity</span><span class="eq" data-input><b data-mw>2 MW</b></span><div class="track"><i class="bar" data-bar="mw" style="--w:.1"></i></div></div>
       <div class="row near"><span class="what">GPUs it can power</span><span class="eq" data-computed="spare capacity / half_mw * gpus_half"><b data-gpus>about 960</b></span><div class="track"><i class="bar" data-bar="gpus" style="--w:.1"></i></div></div>
@@ -438,34 +438,41 @@ html:not(.gl) .ch.last { min-height: 0; }
   const nf = new Intl.NumberFormat("en-US");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const NEAR = 3, FAR = 70, HALF_MW = 0.5, GPUS_HALF = 240;
-  const CALLS = [10, 50, 100, 250, 500, 1000], MW = [0.5, 1, 2, 5, 10, 20];
-  const MAX_MS = FAR * CALLS.at(-1), SCALE = 30; // one second on screen stands for thirty on the wire
+  const MAX_CALLS = 1000, MAX_MW = 20, MAX_MS = FAR * MAX_CALLS, SCALE = 30; // one second on screen stands for thirty on the wire
   const time = (ms) => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
   const bar = (k) => $(`[data-bar="${k}"]`);
   const calls = $("#calls"), mw = $("#mw");
-  function buyers() {
-    const n = CALLS[+calls.value];
-    $("#calls-out").textContent = nf.format(n);
-    calls.setAttribute("aria-valuetext", `${nf.format(n)} round trips`);
-    $$("[data-n]").forEach((e) => (e.textContent = nf.format(n)));
-    $("[data-far]").textContent = time(FAR * n);
-    $("[data-near]").textContent = time(NEAR * n);
-    bar("far").style.setProperty("--w", (FAR * n) / MAX_MS);
-    bar("near").style.setProperty("--w", (NEAR * n) / MAX_MS);
+  // The figures never jump. Whatever the slider is asked for, by dragging, clicking or the keyboard, what is shown glides to it.
+  const shown = { calls: +calls.value, mw: +mw.value }, paint = {
+    calls(v) {
+      const n = Math.round(v);
+      $("#calls-out").textContent = nf.format(n); $$("[data-n]").forEach((e) => (e.textContent = nf.format(n)));
+      $("[data-far]").textContent = time(FAR * n); $("[data-near]").textContent = time(NEAR * n);
+      bar("far").style.setProperty("--w", (FAR * v) / MAX_MS); bar("near").style.setProperty("--w", (NEAR * v) / MAX_MS);
+    },
+    mw(v) {
+      const m = Math.round(v * 10) / 10;
+      $("#mw-out").textContent = `${m} MW`; $("[data-mw]").textContent = `${m} MW`;
+      $("[data-gpus]").textContent = `about ${nf.format(Math.round(((m / HALF_MW) * GPUS_HALF) / 10) * 10)}`;
+      bar("mw").style.setProperty("--w", v / MAX_MW); bar("gpus").style.setProperty("--w", v / MAX_MW);
+    },
+  };
+  let gliding = false, before = 0;
+  function glide(now) {
+    const dt = Math.min((now - before) / 1000, 0.05) || 0.016; before = now; let moving = false;
+    for (const [k, el, unit] of [["calls", calls, 0.5], ["mw", mw, 0.004]]) {
+      const want = +el.value, gap = want - shown[k];
+      if (still || Math.abs(gap) < unit) shown[k] = want; else { shown[k] += gap * (1 - Math.exp(-dt * 14)); moving = true; }
+      paint[k](shown[k]);
+    }
+    gliding = moving; if (moving) requestAnimationFrame(glide);
   }
-  function owners() {
-    const m = MW[+mw.value];
-    $("#mw-out").textContent = `${m} MW`;
-    mw.setAttribute("aria-valuetext", `${m} megawatts`);
-    $("[data-mw]").textContent = `${m} MW`;
-    $("[data-gpus]").textContent = `about ${nf.format((m / HALF_MW) * GPUS_HALF)}`;
-    bar("mw").style.setProperty("--w", m / MW.at(-1));
-    bar("gpus").style.setProperty("--w", m / MW.at(-1));
-  }
+  const ask = () => { if (!gliding) { gliding = true; before = performance.now(); requestAnimationFrame(glide); } };
+  const say = () => { calls.setAttribute("aria-valuetext", `${nf.format(+calls.value)} round trips`); mw.setAttribute("aria-valuetext", `${+mw.value} megawatts`); };
   // The one timed animation: both lines drawn at one speed, so their durations are the measurement.
   function draw() {
     if (still) return;
-    const n = CALLS[+calls.value];
+    const n = +calls.value;
     for (const [k, ms] of [["far", FAR * n], ["near", NEAR * n]]) {
       const el = bar(k);
       el.getAnimations().forEach((a) => a.cancel());
@@ -475,11 +482,11 @@ html:not(.gl) .ch.last { min-height: 0; }
   }
   $("[data-ratio]").textContent = Math.round(FAR / NEAR);
   $(".again").addEventListener("click", draw);
-  calls.addEventListener("input", buyers);
-  mw.addEventListener("input", owners);
+  calls.addEventListener("input", () => { say(); ask(); });
+  mw.addEventListener("input", () => { say(); ask(); });
   $$('input[name="for"]').forEach((r) => r.addEventListener("change", () => history.replaceState(null, "", r.id === "for-owners" ? "#owners" : location.pathname)));
   if (location.hash === "#owners") $("#for-owners").checked = true;
-  buyers(); owners();
+  say(); paint.calls(shown.calls); paint.mw(shown.mw);
   // Any figure will tell you where it came from.
   const src = $(".src");
   $$(".dim[data-fact]").forEach((d) => {
