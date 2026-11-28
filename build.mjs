@@ -44,6 +44,6 @@ rmSync(dist, { recursive: true, force: true });
 mkdirSync(join(dist, "studies"), { recursive: true });
 mkdirSync(join(dist, "preview"), { recursive: true });
 for (const f of ["index.html", "404.html", "first-screen.html", "system.html", "research.html", "site.css", "facts.json", "kinds.js", "studies/drawn-to-scale.html", "studies/buildings.html", "studies/copper.html", "studies/motion.html",
-  "preview/first-screen.jpg", "preview/city.jpg", "preview/country.jpg", "preview/ai-teams.jpg", "preview/buildings.jpg"]) cpSync(join(here, f), join(dist, f));
+  "preview/first-screen.jpg", "preview/still-room.jpg", "preview/still-street.jpg", "preview/still-building.jpg", "preview/still-city.jpg", "preview/still-network.jpg", "preview/still-country.jpg", "preview/city.jpg", "preview/country.jpg", "preview/ai-teams.jpg", "preview/buildings.jpg"]) cpSync(join(here, f), join(dist, f));
 writeFileSync(join(dist, "_headers"), "/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n");
 console.log("dist/ ready.");

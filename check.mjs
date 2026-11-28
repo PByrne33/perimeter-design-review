@@ -40,6 +40,7 @@ if (/<canvas id="model"/.test(body) && !/addEventListener\("scroll"/.test(js)) f
 // 3. Never hide the building.
 //    Why: the product is a real floor in a real building near the user. A globe, a cloud or a region code throws that away.
 if (!/<(canvas id="model"|svg class="elev")/.test(body)) fails.push("3 building: the building is missing from the page");
+if (/<canvas id="model"/.test(body) && !/<figure class="still hero"[^>]*>\s*<img data-for="buyers"[^>]*>\s*<img data-for="owners"/.test(body)) fails.push("3 building: no still of the building for either reader when the model cannot be drawn");
 if (/<(canvas id="model"|svg class="elev")[^>]*data-for=/.test(body)) fails.push("3 building: the building is hidden for one of the two readers");
 for (const who of ["buyers", "owners"])
   if (!new RegExp(`<(text|span)[^>]*data-for="${who}"[^>]*>[^]{0,60}?(floor|room)`).test(body)) fails.push(`3 building: the ${who} view does not name the floor`);
