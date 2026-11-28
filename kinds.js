@@ -132,7 +132,12 @@ export function buildRoom(THREE, kind, accent, tex) {
   const box = (w, h, d, x, y, z, mat) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); b.position.set(x, y, z); g.add(b); return b; };
   const tube = (r, len, x, y, z, mat, axis = "z") => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 20), mat); c.position.set(x, y, z); if (axis === "z") c.rotation.x = Math.PI / 2; if (axis === "x") c.rotation.z = Math.PI / 2; g.add(c); return c; };
   const light = (x, y, z, power = 9, reach = 30, color = 0xffffff) => { const l = new THREE.PointLight(color, power, reach, 1.5); l.position.set(x, y, z); g.add(l); };
-  const wall = std(0xf0ede5), low = std(0xd9d5cc), steel = std(0xbfbcb4, { roughness: 0.45, metalness: 0.55, envMapIntensity: 0.9 }), copper = flat(accent), glowWhite = flat(0xffffff);
+  const fitting = (x, y, z, len, along = "z", w = 0.26) => { // a strip light in its housing
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(along === "z" ? w : len, along === "z" ? len : w), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    p.rotation.x = Math.PI / 2; p.position.set(x, y, z); g.add(p);
+    box(along === "z" ? w + 0.2 : len + 0.2, 0.09, along === "z" ? len + 0.2 : w + 0.2, x, y + 0.06, z, std(0xdedbd3));
+  };
+  const wall = std(0xf2efe8, { emissive: 0xfff8ee, emissiveIntensity: kind === "logistics" ? 0.02 : 0.08 }), low = std(0xd9d5cc), steel = std(0xbfbcb4, { roughness: 0.45, metalness: 0.55, envMapIntensity: 0.9 }), copper = flat(accent), glowWhite = flat(0xffffff);
   const doorMat = std(0xffffff, { map: tex.face, emissiveMap: tex.glow, emissive: 0xffffff, emissiveIntensity: 1.5, roughness: 0.5, metalness: 0.35, envMapIntensity: 0.7 });
 
   // floor, ceiling, walls
@@ -140,7 +145,7 @@ export function buildRoom(THREE, kind, accent, tex) {
   if (kind === "office") { const t = tex.tile.clone(); t.needsUpdate = true; t.repeat.set(W / 0.6, D / 0.6); floorMat = std(0xe2dfd8, { map: t, roughness: 0.2, envMapIntensity: 0.55 }); }
   else floorMat = std({ hotel: 0xd6d2c9, logistics: 0xdcd8cf, medical: 0xc8c4bb }[kind], { roughness: { hotel: 0.5, logistics: 0.28, medical: 0.75 }[kind], envMapIntensity: 0.5 });
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat); fl.rotation.x = -Math.PI / 2; g.add(fl);
-  const ce = new THREE.Mesh(new THREE.PlaneGeometry(W, D), std(kind === "medical" ? 0xe6e2d9 : 0xf4f1ea)); ce.rotation.x = Math.PI / 2; ce.position.y = H; g.add(ce);
+  const ce = new THREE.Mesh(new THREE.PlaneGeometry(W, D), std(kind === "medical" ? 0xe9e5dc : 0xf6f3ec, { emissive: 0xfff8ee, emissiveIntensity: { office: 0.4, hotel: 0.3, logistics: 0.22, medical: 0.34 }[kind] })); ce.rotation.x = Math.PI / 2; ce.position.y = H; g.add(ce);
   box(W, H, 0.3, 0, H / 2, -D / 2, wall); box(W, H, 0.3, 0, H / 2, D / 2, wall); box(0.3, H, D, -W / 2, H / 2, 0, wall);
   if (kind !== "medical") box(0.3, H, D, W / 2, H / 2, 0, wall);
 
@@ -151,18 +156,24 @@ export function buildRoom(THREE, kind, accent, tex) {
   for (const x of R.rows) { box(1.24, 0.1, per * 0.92, x, 2.46, -D / 2 + 1.8 + (per * 0.92) / 2, steel); box(0.16, 0.12, per * 0.92, x, 2.72, -D / 2 + 1.8 + (per * 0.92) / 2, copper); }
 
   if (kind === "office") { // a floor of an office tower: raised tiles, a low tiled ceiling, strip lights over each aisle
-    for (const x of [-5.85, 0, 5.85]) for (const z of [-7, 0, 7]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 5.4), glowWhite); p.rotation.x = Math.PI / 2; p.position.set(x, H - 0.03, z); g.add(p); if (x === 0) light(0, 3.8, z, 8.5); }
+    for (const x of [-12.4, -5.85, 0, 5.85, 12.4]) for (const z of [-7.4, 0, 7.4]) fitting(x, H - 0.04, z, 5.6);
+    for (const z of [-7.4, 0, 7.4]) light(0, 3.8, z, 8.5); for (const x of [-5.85, 5.85]) light(x, 3.8, 0, 7, 26);
+    fitting(0, H - 0.04, -D / 2 + 0.7, 9, "x"); light(0, 3.6, -D / 2 + 2, 5, 14);
     box(1.5, 2.5, 0.08, 0, 1.25, -D / 2 + 0.2, low);
   } else if (kind === "hotel") { // a plant room: hot water cylinders, pipe runs, a louvred wall, and racks down one side
     for (const z of [-6, 5]) { tube(1.3, 6.4, -6.6, 1.85, z, std(0xe9e6de, { roughness: 0.6 })); for (const dz of [-2.2, 2.2]) box(2.2, 0.55, 0.5, -6.6, 0.28, z + dz, low); for (const dz of [-1.1, 1.1]) tube(1.33, 0.12, -6.6, 1.85, z + dz, steel); }
     for (const [x, c] of [[-9.6, low], [-8.9, low], [-8.2, copper]]) tube(0.16, D - 1, x, H - 1.1, 0, c);
     for (const z of [-9, -2, 9]) tube(0.16, H - 1.3, -8.2, (H - 1.1) / 2, z, copper, "y");
     for (let k = 0; k < 9; k++) box(0.12, 0.22, 7.5, -W / 2 + 0.3, 1.6 + k * 0.36, -2, low);
-    for (const z of [-8, 0, 8]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 4.4), glowWhite); p.rotation.x = Math.PI / 2; p.position.set(1, H - 0.4, z); g.add(p); box(0.5, 0.1, 4.6, 1, H - 0.35, z, low); if (z) light(1, H - 1.4, z, 16, 34); }
+    for (const x of [-4.2, 0.9, 5.8]) for (const z of [-9, -1, 7]) fitting(x, H - 0.3, z, 5);
+    for (const z of [-9, -1, 7]) light(0.9, H - 1.4, z, 9, 30); light(5.8, 3.4, -1, 6, 20); light(-5.2, H - 1.6, 0, 7, 24);
+    for (const z of [-10, -3, 4, 11]) { box(0.14, 0.5, 0.9, -W / 2 + 0.24, 3.4, z, glowWhite); } // bulkhead lamps on the pipe wall
     box(1.4, 2.4, 0.08, -2, 1.2, -D / 2 + 0.2, low);
   } else if (kind === "logistics") { // a tall mechanical room at the end of a shed: roof trusses, high lights, a shutter door
     for (let z = -D / 2 + 3; z < D / 2; z += 6) { box(W, 0.22, 0.22, 0, H - 0.6, z, steel); box(W, 0.22, 0.22, 0, H - 2.1, z, steel); for (let x = -W / 2 + 1.5; x < W / 2; x += 3) box(0.14, 1.5, 0.14, x, H - 1.35, z, steel); }
-    for (const z of [-9, 0, 9]) { box(0.9, 0.16, 0.9, 0, H - 2.5, z, glowWhite); box(1.1, 0.5, 1.1, 0, H - 2.2, z, steel); light(0, H - 3.2, z, 26, 40); }
+    for (const z of [-12, -6, 0, 6, 12]) { box(0.9, 0.16, 0.9, 0, H - 2.5, z, glowWhite); box(1.1, 0.5, 1.1, 0, H - 2.2, z, steel); }
+    for (const z of [-12, 0, 12]) light(0, H - 3.2, z, 13, 36); for (const z of [-6, 6]) light(0, 4, z, 5, 20);
+    for (const x of [-W / 2 + 0.22, W / 2 - 0.22]) for (const z of [-9, 0, 9]) box(0.1, 0.22, 6.5, x, 5.2, z, glowWhite); // long fittings down both walls
     for (let k = 0; k < 15; k++) box(6.4, 0.26, 0.12, 0, 0.2 + k * 0.3, -D / 2 + 0.25, k % 2 ? low : wall);
     box(6.8, 0.3, 0.3, 0, 4.85, -D / 2 + 0.3, steel);
     for (const x of [-0.95, 0.95]) box(0.045, 0.02, D - 2, x, 0.012, 0, copper); // the marked walkway
@@ -172,8 +183,8 @@ export function buildRoom(THREE, kind, accent, tex) {
     box(0.3, 1.1, D, W / 2, 0.55, 0, std(0xe4e0d7)); box(0.4, 0.5, D, W / 2, H - 0.25, 0, std(0xd4d0c7));
     const sky = new THREE.Mesh(new THREE.PlaneGeometry(D + 30, 14), flat(0xfbf7ee)); sky.rotation.y = -Math.PI / 2; sky.position.set(W / 2 + 9, 2, 0); g.add(sky);
     for (const [bx, bh, bz] of [[5, 5.4, -10], [7, 3.6, 2], [4.5, 6.2, 11]]) box(3, bh, 5, W / 2 + bx, bh / 2 - 1.5, bz, flat(0xeae6dc)); // the town outside
-    for (const z of [-10, 0, 10]) { light(W / 2 - 1, 2.2, z, 22, 26, 0xfff3de); const p = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 2.6), glowWhite); p.rotation.x = Math.PI / 2; p.position.set(-5, H - 0.6, z); g.add(p); }
-    light(-5, 2.6, 0, 9, 26);
+    for (const z of [-16, -8, 0, 8, 16]) for (const x of [-11, -5, 5.2]) fitting(x, H - 0.06, z, 3, "x", 0.22);
+    for (const z of [-10, 0, 10]) light(W / 2 - 1, 2.2, z, 30, 28, 0xfff3de); for (const z of [-8, 8]) light(-5, 2.6, z, 11, 24); light(5.2, 2.7, 0, 8, 20);
     const x0 = 0.6, x1 = 10.2; // a fenced enclosure round the racks
     for (let z = -D / 2 + 1; z <= D / 2 - 1.5; z += 2.4) for (const x of [x0, x1]) box(0.07, 2.9, 0.07, x, 1.45, z, steel);
     for (const x of [x0, x1]) for (const yy of [0.12, 1.5, 2.9]) box(0.05, 0.05, D - 2.5, x, yy, -0.25, steel);
