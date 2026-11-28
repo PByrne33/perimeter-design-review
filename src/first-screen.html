@@ -283,11 +283,11 @@ html:not(.gl) .ch.last { min-height: 0; }
   <span class="tag c mid" data-at="0 7.2 12" data-show="0.75 2.3" data-show-owners="-1 0.55"><b class="plate">Inference Hub</b><span data-for="buyers">one retrofitted floor</span><span data-for="owners">one floor, fitted and run by Perimeter</span></span>
   <span class="tag" data-at="305 86 -216" data-show="1.7 5.3"><span data-for="buyers">Your users</span><span data-for="owners">AI teams in your city</span></span>
   <span class="tag c under" data-at="80 114 -60" data-show="1.7 2.75"><span data-for="buyers" data-fact="rtt_near">across town<br>{{t:rtt_near}} round trip</span><span data-for="owners">compute sold across town</span></span>
-  <span class="tag c" data-at="72 118 108" data-show="2.8 3.6">Perimeter Relay<br>one network across sites</span>
-  <span class="tag c opt" data-at="94 10 -274" data-show="2.72 3.6">Hotel<br>plant space</span>
-  <span class="tag c opt" data-at="169 12 231" data-show="2.72 3.6">Warehouse<br>mechanical room</span>
-  <span class="tag c opt" data-at="378 10 93" data-show="2.72 3.6">Medical campus<br>parking deck</span>
-  <span class="tag c opt" data-at="0 7.2 12" data-show="2.72 3.6">Office tower<br>one floor</span>
+  <span class="tag c" data-at="72 118 108" data-show="2.8 3.6" data-drawn="2.97">Perimeter Relay<br>one network across sites</span>
+  <span class="tag c opt" data-at="94 10 -274" data-show="2.72 3.6" data-drawn="2.7">Hotel<br>plant space</span>
+  <span class="tag c opt" data-at="169 12 231" data-show="2.72 3.6" data-drawn="2.915">Warehouse<br>mechanical room</span>
+  <span class="tag c opt" data-at="378 10 93" data-show="2.72 3.6" data-drawn="2.835">Medical campus<br>parking deck</span>
+  <span class="tag c opt" data-at="0 7.2 12" data-show="2.72 3.6" data-drawn="2.6">Office tower<br>one floor</span>
   <span class="tag" data-at="1250 44 -1700" data-show="3.7 5.3" data-for="buyers" data-fact="dist_far rtt_far">A remote region<br>{{t:dist_far}} · {{t:rtt_far}} round trip</span>
   <span class="tag" data-at="1250 44 -1700" data-show="3.7 5.3" data-for="owners">A new data center<br>still waiting on the grid</span>
   <span class="tag" data-at="770 150 -866" data-show="3.8 5.3">distance not to scale</span>
@@ -784,15 +784,23 @@ if (renderer) {
   const net = new THREE.MeshBasicMaterial({ color: COPPER, transparent: true, opacity: 0 }), fitted = copperMetal(THREE, ACCENT, { transparent: true, opacity: 0 }); // the Relay line is drawn; the lines round each fitted floor are metal
   const lit = new THREE.MeshBasicMaterial({ color: 0xfff4e2, transparent: true, opacity: 0 });
   const RING = [[30.6, 0.5, 0, 12.2], [30.6, 0.5, 0, -12.2], [0.5, 24.6, -15.2, 0], [0.5, 24.6, 15.2, 0]];
+  const DRAWN = new URLSearchParams(location.search).get("relay") !== "whole"; // the line is drawn from site to site as the reader arrives; ?relay=whole fades it in all at once, for comparison
   const kit = { paper, plain: wallMat, low: mat(0xe2ded4), lit, line: fitted, ink: INK }; // the fitted part of each site lights up with the network
+  const joins = [];                                        // what each site shows once it is on the line
   const tops = SITES.map(([i, j, kind]) => {
-    const x = i * PITCH, z = j * PITCH, { top } = buildSite(THREE, scene, kind, x, z, kit);
-    const t = V(x, TOP, z); rod(V(x, top, z), t, 0.3, net);
-    const s = new THREE.Mesh(new THREE.SphereGeometry(2.2, 16, 12), net); s.position.copy(t); scene.add(s);
+    const own = DRAWN ? { net: net.clone(), lit: lit.clone(), line: copperMetal(THREE, ACCENT, { transparent: true, opacity: 0 }) } : { net, lit, line: fitted };
+    const x = i * PITCH, z = j * PITCH, { top } = buildSite(THREE, scene, kind, x, z, { ...kit, lit: own.lit, line: own.line });
+    const t = V(x, TOP, z); rod(V(x, top, z), t, 0.3, own.net);
+    const s = new THREE.Mesh(new THREE.SphereGeometry(2.2, 16, 12), own.net); s.position.copy(t); scene.add(s);
+    joins.push(own);
     return t;
   });
-  const loop = [A, tops[0], tops[2], tops[1]]; // one closed line through every site: a perimeter
-  loop.forEach((t, k) => rod(t, loop[(k + 1) % loop.length], 0.5, net));
+  const loop = [A, tops[0], tops[2], tops[1]], ORDER = [0, 2, 1]; // one closed line through every site: a perimeter
+  const legs = loop.map((t, k) => { // each leg starts at its first point, so it can be drawn out to any length
+    const d = loop[(k + 1) % loop.length].clone().sub(t), c = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1, 8).translate(0, 0.5, 0), net);
+    c.position.copy(t); c.quaternion.setFromUnitVectors(V(0, 1, 0), d.clone().normalize()); c.scale.y = c.userData.len = d.length(); scene.add(c); return c;
+  });
+  const LINE = legs.reduce((n, l) => n + l.userData.len, 0);
   const runner = new THREE.Mesh(new THREE.SphereGeometry(4.2, 20, 14), net); scene.add(runner); // one request, carried round the line as the reader scrolls
 
   // The sum, shown in the model: one dot goes across town and back, one goes to the remote region and back, at the same speed as the lines.
@@ -818,6 +826,7 @@ if (renderer) {
   const tags = [...document.querySelectorAll(".tag")].map((el) => ({
     el, at: V(...el.dataset.at.split(" ").map(Number)), show: el.dataset.show.split(" ").map(Number), showO: (el.dataset.showOwners || el.dataset.show).split(" ").map(Number),
   }));
+  if (DRAWN) for (const t of tags) if (t.el.dataset.drawn) { t.show = t.showO = [Number(t.el.dataset.drawn), t.show[1]]; t.quick = true; } // a site is named as the line reaches it
   const rail = [...document.querySelectorAll(".rail a")], railEl = document.querySelector(".rail"), footEl = document.querySelector(".next");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = (t) => t * t * (3 - 2 * t);
@@ -888,8 +897,17 @@ if (renderer) {
     });
     if (W <= 1023) { root.style.setProperty("--v1", `${(need * 100).toFixed(1)}%`); root.style.setProperty("--v2", `${(need * 100 + 22).toFixed(1)}%`); }
     root.style.setProperty("--wash", ((W > 1023 ? clamp((g - 5.22) / 0.16) : clamp((g - 4.25) / 0.6)) * clamp((6 - g) / 0.22) * 0.9).toFixed(3)); // beside the sum the model stays clear; it is washed only when the three points pass over it
-    net.opacity = clamp((g - 2.5) / 0.45) * clamp((4.2 - g) / 0.4); lit.opacity = net.opacity * 0.92; fitted.opacity = net.opacity;
-    const lap = clamp((g - 2.72) / 0.95) * loop.length, leg = Math.min(Math.floor(lap), loop.length - 1);
+    const gone = clamp((4.2 - g) / 0.4);
+    if (DRAWN) { // the line leaves the hub at one speed and is closed as the reader arrives; each site lights when the line reaches it
+      const d = clamp((g - 2.62) / 0.38) * LINE; let from = 0;
+      net.opacity = clamp((g - 2.56) / 0.06) * gone;
+      legs.forEach((l, k) => {
+        const t = clamp((d - from) / l.userData.len); l.visible = t > 0.001; l.scale.y = Math.max(t, 0.001) * l.userData.len; from += l.userData.len;
+        if (k < ORDER.length) { const own = joins[ORDER[k]], on = clamp((d - from) / (LINE * 0.05) + 0.4) * gone; own.net.opacity = own.line.opacity = on; own.lit.opacity = on * 0.92; }
+      });
+      runner.scale.setScalar(Math.max(clamp((g - 2.95) / 0.05), 0.001));
+    } else { net.opacity = clamp((g - 2.5) / 0.45) * gone; lit.opacity = net.opacity * 0.92; fitted.opacity = net.opacity; }
+    const lap = (DRAWN ? clamp((g - 3) / 0.7) : clamp((g - 2.72) / 0.95)) * loop.length, leg = Math.min(Math.floor(lap), loop.length - 1);
     runner.position.lerpVectors(loop[leg], loop[(leg + 1) % loop.length], lap - leg);
     root.style.setProperty("--hx", `${(hover ? (px * 0.5 + 0.5) * 100 : ((g * 0.7) % 1) * 100).toFixed(1)}%`);
     const near = clamp((g - 1.5) / 0.4) * clamp((5.6 - g) / 0.4); usersMat.emissiveIntensity = 0.15 * near; usersEdge.opacity = 0.5 + 0.5 * near; usersFoot.opacity = 0.85 * near;
@@ -902,10 +920,10 @@ if (renderer) {
     renderer.render(scene, cam);
     if (!drawnOnce) { drawnOnce = true; window.perimeterLoad?.(1); } // the first frame is on screen
     if (renderer.shadowMap.autoUpdate) renderer.shadowMap.autoUpdate = false; // nothing that casts a shadow moves, so the shadows are drawn once
-    for (const { el, at, show: sb, showO } of tags) {
+    for (const { el, at, show: sb, showO, quick } of tags) {
       const show = owners.checked ? showO : sb;
       p.copy(at).project(cam);
-      const o = p.z < 1 ? clamp((g - show[0]) / 0.25) * clamp((show[1] - g) / 0.25) : 0;
+      const o = p.z < 1 ? clamp((g - show[0]) / (quick ? 0.07 : 0.25)) * clamp((show[1] - g) / 0.25) : 0;
       el.style.opacity = o.toFixed(2);
       if (o) el.style.transform = `translate(${Math.min((p.x * 0.5 + 0.5) * W, W - el.offsetWidth - 10).toFixed(1)}px, ${((-p.y * 0.5 + 0.5) * H).toFixed(1)}px)`; // keep the label on screen
     }
